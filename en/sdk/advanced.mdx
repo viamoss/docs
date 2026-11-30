@@ -138,9 +138,9 @@ If you mount Moss only on demand, `shouldStartMoss()` uses these markers to deci
 
 ## Shadow DOM
 
-The npm package's `AgentProvider` renders a host element, `<div id="clippy-shadow-host">`, where the provider sits in your React tree. The element is `position: fixed` at the top left, with `z-index: 2147483647`. The chat panel and the guide UI render inside its open shadow root. (`clippy` is a legacy name; the id did not change in 0.17.0.)
+The npm package's `AgentProvider` renders a host element, `<div id="clippy-shadow-host">`, where the provider sits in your React tree. The element is `position: fixed` at the top left, with `z-index: 2147483647`. The chat panel and the guide UI render inside its open shadow root. (`clippy` is a legacy name; the id did not change in 0.17.0.) From 0.17.1, the element also has the class `moss-host`.
 
-- **Your CSS rules don't match Moss's elements** inside the shadow root, and Moss's styles there don't reach your page.
+- **Your CSS rules don't match Moss's elements** inside the shadow root, and Moss's styles there don't reach your page. From 0.17.1, `.moss-host::part(<name>)` rules are the exception: see [Style hooks](/en/sdk/appearance#style-hooks).
 - **Sizes follow your root font size.** The widget's sizes are in `rem`, so they scale with your page's `html` font size.
 - **The provider's children render outside the shadow root.** `AssistantButton`, `FloatingActionBar` and your own components passed to `AgentProvider` are ordinary elements in your page.
 - **`document.querySelector` doesn't find elements inside the shadow root.** In automated tests, select `#clippy-shadow-host` and pierce its open shadow root.

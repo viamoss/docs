@@ -1,6 +1,6 @@
 ---
 title: "Appearance"
-description: "Theme the Moss widget: presets, tokens, the chat window, header and footer, the start screen and fallback states, and how dashboard values combine with yours"
+description: "Theme the Moss widget: presets, tokens, the chat window, header and footer, the start screen and fallback states, style hooks for your own CSS, and how dashboard values combine with yours"
 icon: "palette"
 ---
 
@@ -117,11 +117,103 @@ A key at the wrong level is ignored, with no error or console warning. For examp
 4. **Check the companion key.** `chrome.title` needs `chrome.header`, the `streamActivity` option needs `chrome.loader: 'steps'`, and `chrome.guide.minimize` has no effect in a docked layout.
 5. **Check for a saved position.** Moss keeps the window's position and size for the browser tab, so a new `modal.defaultPosition` or `modal.defaultSize` shows in a new tab, or after **Reset Chat Position** in the original header. See [What the user can do](#what-the-user-can-do).
 
-## Page CSS can't style the widget
+## Style hooks
 
-The chat window renders inside a shadow root that Moss adds to your page. Your page's stylesheets don't apply inside it, and Moss sets its styles inline from the appearance. Use `appearance` for every visual change.
+The chat window renders inside a shadow root that Moss adds to your page, so your page's stylesheets don't apply inside it. The way in is [CSS Shadow Parts](https://developer.mozilla.org/en-US/docs/Web/CSS/::part): from 0.17.1, the widget's elements carry part names, and the element that holds the widget has the class `moss-host`. Restyle them from your own stylesheet:
 
-Two components render in your page's own DOM instead, where your CSS does apply: `AssistantButton` and `FloatingActionBar`.
+```css
+.moss-host::part(header) { padding: 12px 16px; }
+.moss-host::part(recommended-articles-list) { border-top: none; }
+.moss-host::part(new-chat-button):disabled { opacity: 0.3; }
+.moss-host::part(activity-step-icon activity-done) { color: #1b7e76; }
+```
+
+A `::part()` rule in your page overrides the widget's own style for that property, with no `!important`. Nothing is injected into the widget, so your Content Security Policy doesn't change. Without such rules, nothing changes. On 0.17.0 and earlier, the elements have no part names and page CSS can't style the widget; use `appearance`.
+
+Reach for `appearance` first: a token such as `colors.primary` applies everywhere it is used, and an admin can change the theme and branding keys in the dashboard. A style hook is the tool for what `appearance` has no key for, such as one element's padding, border or gap.
+
+Two components render in your page's own DOM, outside the shadow root, where your CSS applies as usual: `AssistantButton` and `FloatingActionBar`.
+
+### Part names
+
+| Name | Element |
+|------|---------|
+| `panel` | The chat panel. |
+| `header` | The header row. |
+| `header-title` | The title. |
+| `status-dot` | The dot before the title. It fills with its `color`. |
+| `header-actions` | The header's group of buttons. |
+| `header-button` | Every header button. New chat, Minimize and Close also carry `new-chat-button`, `minimize-button` and `close-button`. |
+| `header-icon` | The icon in each header button. |
+| `message-list` | The scrolling area under the header. |
+| `suggested-queries` | The suggested questions. |
+| `suggested-query` | Each question. |
+| `suggested-query-badge` | The circle beside a question. |
+| `suggested-query-icon` | The built-in icon in that circle. Your own icons from `chrome.startScreen.queryIcons` are your markup. |
+| `suggested-query-text` | A question's text. |
+| `recent-chats` | The Recent chats box. |
+| `recent-chat` | Each earlier chat, there and in See all. |
+| `recent-chats-see-all` | See all. |
+| `recommended-articles` | The Recommended articles box. |
+| `recommended-articles-header` | Its toggle row. It also carries `expanded` while the list is open: `::part(recommended-articles-header expanded)`. Use `expanded` only together with an element name; later releases may put it on other elements. |
+| `recommended-articles-chevron` | The toggle's chevron. |
+| `recommended-articles-list` | The list. Its top border is the line under the title. |
+| `recommended-article` | Each article. |
+| `recommended-article-title` | An article's title. |
+| `recommended-article-meta` | The line under the title. |
+| `recommended-article-meta-icon` | The folder icon on that line. |
+| `activity-loader` | The step loader, `appearance.chrome.loader: 'steps'`, while Moss works on an answer. |
+| `activity-step` | Each step, in the loader and in the steps above an answer. It also carries its state: `activity-done`, `activity-running`, `activity-waiting` (the last step, while one above it runs) or `activity-failed`, as in `::part(activity-step activity-failed)`. |
+| `activity-step-icon` | A step's icon. It carries the step's state name too, and draws in its `color`. |
+| `activity-step-text` | What a step says. |
+| `activity-step-result` | The line under a finished step: what it found. |
+| `activity-summary` | The steps above an answer, with `streamActivity`. |
+| `activity-summary-toggle` | Its toggle row, "Worked on your request". It also carries `expanded` while the steps are open: `::part(activity-summary-toggle expanded)`. |
+| `activity-summary-icon` | The toggle's check. It draws in its `color`. |
+| `activity-summary-title` | The toggle's title. |
+| `activity-summary-count` | How many steps. |
+| `activity-summary-chevron` | The toggle's chevron. It draws in its `color`. |
+| `activity-summary-list` | The steps, while open. |
+| `streamed-answer-progress` | The thin line that moves along the bottom edge of an answer while it is written, with `streamActivity`. It draws in its `color`, and `display: none` hides it. |
+| `streamed-answer-preparing` | The line under an answer's text while a guide is prepared, with `streamActivity`: "Preparing your guide", then the number of steps so far, as in "Preparing your guide · 3 steps". The count is a preview: the guide may have a step more or fewer. It draws in its `color`, and `display: none` hides it. |
+| `composer` | The input bar: the input and the buttons beside it. With `chrome.inputBar.backgroundTint` set, the tinted band around it has no name of its own. |
+| `input-pill` | The bordered pill around the input and the send button, when `chrome.inputBar` is set. |
+| `input` | The message box. `::part(input)::placeholder` styles its placeholder. |
+| `send-button` | The send button. |
+| `footer` | The footer row. |
+| `footer-link` | Each footer link. Help center also carries `help-center-link`, and Open a ticket `ticket-link`. |
+| `footer-link-icon` | A footer link's built-in icon. |
+| `footer-separator` | The dot between the two links. |
+| `guide-bar` | The guide bar under the header while a guide runs: the current step, the progress and Next. |
+| `guide-step-number` | The current step's number. |
+| `guide-step-title` | The current step's title. |
+| `guide-expand-button` | The chevron that opens the step list. |
+| `guide-progress` | The progress track. |
+| `guide-progress-current` | The lighter fill, under the finished steps and the current one. Its width is the progress. |
+| `guide-progress-done` | The darker fill over it, under the finished steps. Its width is the progress. |
+| `guide-next-button` | Next in the guide bar. |
+| `guide-next-hint` | "Click Next when you're ready." in the guide bar, on a step with nothing to click, while Next is in the bar. |
+| `guide-steps` | The step list, which opens in place of the bar. It opens and closes by its `display`, `opacity`, `visibility` and `pointer-events`; leave those alone. |
+| `guide-collapse-button` | The chevron that closes the step list. |
+| `guide-exit-button` | Exit guide, under the step list. |
+| `guide-exit-confirm` | The "Exit this guide?" confirmation over the bar. |
+| `guide-exit-confirm-text` | Its question. |
+| `guide-exit-confirm-button` | Its Exit button. |
+| `guide-exit-cancel-button` | Its Cancel button. |
+| `next-button` | Next beside the input, a pill. It is as tall as the input with one line of text; leave its `height` alone. The ring that pulses around it on a new step has no name. |
+
+The SDK exports the names as `MOSS_PART_NAMES`, and the type of one name as `MossPartName`.
+
+### Rules and pitfalls
+
+- **Names are public API.** A rename keeps the old name beside the new one, on the same element, for at least one minor release, and the [changelog](/en/changelog) says so.
+- **Default values and the elements between parts are not API.** A change to a part's own padding, border or gap gets a "Style hooks" line in the changelog.
+- **The SDK never sets `!important` on a part's own properties.**
+- **A part rule overrides the widget's runtime styles too.** A rule that sets a property also fixes it against the widget's own changes to it, such as the hover tint on questions and header buttons, or the pill's focus border. Style `:hover` and `:focus-within` yourself.
+- **Don't restyle geometry the widget measures**: the panel's size and position, which dragging, resizing and stepping aside from a highlight set. With `chrome.inputBar` set (the pill input), if you change the input's `font-size`, also set [`chrome.inputBar.lineHeight`](#input-bar) to a length such as `'20px'`; the send button is aligned from it. Setting `chrome.inputBar` at all switches the widget to the pill input.
+- **Leave the widget's own layout properties alone.** In the pill input, the widget centers the 28 px send button on the input's last line by that size, and sizes the attach and Next buttons from the pill's padding and border, so a new size for `send-button`, or new padding or border widths on `input-pill`, puts them out of line. `position`, `overflow`, `display` and `pointer-events` on `panel`, `header`, `message-list` and `composer` drive dragging the window, scrolling the list and placing the language menu.
+- **Scope your rules with `.moss-host`.** An unscoped `::part()` rule, such as one written for another component on your page, also matches the widget. Anchor rules on `.moss-host` itself, not on an element of yours around the widget: `installModalDialogEscape()` can move the widget into an open `<dialog>`, out from under your element. See [Native modal dialogs](/en/sdk/advanced#native-modal-dialogs).
+- **`::part()` selects the named element only.** Selectors into it, such as `.moss-host::part(header) span`, match nothing.
 
 ## Presets
 
@@ -587,7 +679,7 @@ With the npm package, the fallback states saved under **Content > Suggested Cont
 Check that the key is at the right level (`chrome.title`, not `title`) and that `chrome.header` is set. Then check the dashboard: a saved **Branding** or **Theme** value wins over yours. See [When a setting doesn't show](#when-a-setting-doesnt-show).
 
 **Can I style the widget with my own CSS?**
-No. The chat renders in a shadow root, so page CSS doesn't reach it. Use `appearance`. Only `AssistantButton` and `FloatingActionBar` render in your page's DOM.
+From 0.17.1, yes, through style hooks: `.moss-host::part(<name>)` rules in your stylesheet. Other selectors don't reach inside the widget's shadow root. On 0.17.0 and earlier, use `appearance`. `AssistantButton` and `FloatingActionBar` render in your page's DOM, so your CSS applies to them as usual. See [Style hooks](#style-hooks).
 
 **How do I change the red outline on highlighted elements?**
 Set `appearance.colors.highlight` to a hex color.

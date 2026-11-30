@@ -17,7 +17,7 @@ When a user asks a question or takes a guide step, the SDK:
 3. **Sends the question and the page to your Moss backend**, which answers from your knowledge base and the conversation so far.
 4. **Shows the answer** in the chat panel, and highlights elements on the page when the answer is a guide.
 
-The chat panel and guide UI render inside a [shadow DOM](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM), so your style rules don't reach them. Components you render inside `AgentProvider`, such as `AssistantButton`, render in your page as ordinary elements. See [Shadow DOM](/en/sdk/advanced#shadow-dom).
+The chat panel and guide UI render inside a [shadow DOM](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM), so your style rules don't reach them, except, from 0.17.1, rules for the widget's [style hooks](/en/sdk/appearance#style-hooks). Components you render inside `AgentProvider`, such as `AssistantButton`, render in your page as ordinary elements. See [Shadow DOM](/en/sdk/advanced#shadow-dom).
 
 ## Integration Methods
 
