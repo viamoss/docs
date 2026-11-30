@@ -52,7 +52,7 @@ The SDK reads `apiUrl`, `jwt`, `getJwt`, `getBridgeCode` and `applicationId` onc
 - **`sessionConfig`** sets how long a chat lasts and what a user sees when they come back after a timeout. See [Sessions](/en/sdk/api/session).
 - **`closingChatEndsGuide`** ends a running guide when the user closes the chat. Use it when your page shows no guide controls of its own. See [What ends a guide](/en/sdk/guides-and-navigation#what-ends-a-guide).
 - **`stability`** sets how long Moss waits for the page to settle before it reads it. Turn on `stability.afterReload` when a guide step's click can load a new page. See [Reloads, redirects and new tabs](/en/sdk/guides-and-navigation#reloads-redirects-and-new-tabs) and [Stability tuning](/en/sdk/advanced#stability-tuning).
-- **`streamActivity`** (from 0.17.0) shows the steps Moss's backend takes for a turn as it takes them, with `appearance.chrome.loader: 'steps'`. Proxies between the page and Moss must pass Server-Sent Events.
+- **`streamActivity`** (from 0.17.0) shows the steps Moss's backend takes for a turn as it takes them, with `appearance.chrome.loader: 'steps'`. Proxies between the page and Moss must pass Server-Sent Events. From 0.17.1, the answer's text also shows as it is written, at a steady pace that **`streamPacing`** (on by default) sets.
 - **`enableProactiveGuides`**: set it to `false` to turn off announcements and trigger rules set up for the application.
 
 ## Limit what Moss reads and records

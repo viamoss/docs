@@ -104,7 +104,8 @@ SDK는 `apiUrl`, `jwt`, `getJwt`, `getBridgeCode`, `applicationId`를 `AgentProv
 | `stability` | `StabilityConfig` | 고급 페이지 참고 | 페이지를 읽기 전에 페이지가 안정되기를 얼마나 기다릴지 | [고급](/ko/sdk/advanced#안정성-튜닝) |
 | `closingChatEndsGuide` | `boolean` | `false` | 채팅을 닫으면 진행 중인 가이드도 끝납니다 | [가이드와 페이지 이동](/ko/sdk/guides-and-navigation) |
 | `enableProactiveGuides` | `boolean` | `true` | `false`로 두면 대시보드에서 설정한 공지와 트리거 규칙이 꺼집니다 | [가이드와 페이지 이동](/ko/sdk/guides-and-navigation) |
-| `streamActivity` | `boolean` | `false` | 0.17.0부터. `appearance.chrome.loader: 'steps'`와 함께 쓰면, 백엔드가 밟는 단계를 진행되는 대로 Server-Sent Events로 보여 줍니다 | [외관](/ko/sdk/appearance) |
+| `streamActivity` | `boolean` | `false` | 0.17.0부터. `appearance.chrome.loader: 'steps'`와 함께 쓰면, 백엔드가 밟는 단계를 진행되는 대로 Server-Sent Events로 보여 줍니다. 0.17.1부터는 답변 글도 작성되는 대로 답변 말풍선에 채워집니다 | [외관](/ko/sdk/appearance) |
+| `streamPacing` | `boolean` | `true` | 0.17.1부터. `streamActivity`에서 답변 글을 작성되는 대로 일정한 속도로 표시하며, 도착한 내용보다 많아야 0.3초 정도 늦습니다. `false`이면 도착하는 대로 표시하며, 사용자가 `prefers-reduced-motion: reduce`를 쓰는 경우에도 그렇습니다 | — |
 | `replyLinks` | `{ allowedHosts?: string[] }` | — | 0.17.0부터. 답변이 링크하고 이미지를 불러올 수 있는 호스트를 더합니다 | [아래](#replylinks) |
 
 ### 외관

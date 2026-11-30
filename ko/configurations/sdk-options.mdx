@@ -52,7 +52,7 @@ SDK는 `apiUrl`, `jwt`, `getJwt`, `getBridgeCode`, `applicationId`를 `AgentProv
 - `sessionConfig`는 채팅이 얼마나 유지되는지, 사용자가 시간 초과 후 돌아왔을 때 무엇을 보는지 정합니다. [세션](/ko/sdk/api/session)을 참고하세요.
 - `closingChatEndsGuide`는 사용자가 채팅을 닫으면 진행 중인 가이드를 끝냅니다. 페이지에 자체 가이드 컨트롤이 없을 때 쓰세요. [가이드가 끝나는 경우](/ko/sdk/guides-and-navigation#가이드가-끝나는-경우)를 참고하세요.
 - `stability`는 Moss가 페이지를 읽기 전에 페이지가 안정되기를 얼마나 기다릴지 정합니다. 가이드 단계의 클릭으로 새 페이지가 로드될 수 있다면 `stability.afterReload`를 켜세요. [새로 고침, 리디렉션, 새 탭](/ko/sdk/guides-and-navigation#새로-고침-리디렉션-새-탭)과 [안정성 튜닝](/ko/sdk/advanced#안정성-튜닝)을 참고하세요.
-- `streamActivity`(0.17.0부터)는 `appearance.chrome.loader: 'steps'`와 함께 쓰며, Moss 백엔드가 한 턴에서 밟는 단계를 진행되는 대로 보여 줍니다. 페이지와 Moss 사이의 프록시가 Server-Sent Events를 통과시켜야 합니다.
+- `streamActivity`(0.17.0부터)는 `appearance.chrome.loader: 'steps'`와 함께 쓰며, Moss 백엔드가 한 턴에서 밟는 단계를 진행되는 대로 보여 줍니다. 페이지와 Moss 사이의 프록시가 Server-Sent Events를 통과시켜야 합니다. 0.17.1부터는 답변 글도 작성되는 대로 표시되며, 표시 속도는 `streamPacing`(기본으로 켜짐)이 정합니다.
 - `enableProactiveGuides`: `false`로 설정하면 애플리케이션에 설정된 공지와 트리거 규칙을 끕니다.
 
 ## Moss가 읽고 기록하는 범위 제한하기

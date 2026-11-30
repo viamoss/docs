@@ -112,7 +112,7 @@ A key at the wrong level is ignored, with no error or console warning. For examp
     };
     ```
 
-2. **Check the SDK version.** With `logLevel` at `LogLevel.INFO` (the default) or `LogLevel.DEBUG`, the browser console shows `[MossSDK] v0.17.0 initialized` when Moss mounts. A key added in 0.17.0 does nothing on an older SDK.
+2. **Check the SDK version.** With `logLevel` at `LogLevel.INFO` (the default) or `LogLevel.DEBUG`, the browser console shows `[MossSDK] v0.17.1 initialized` when Moss mounts. A key added in 0.17.1 does nothing on an older SDK.
 3. **Check the dashboard.** For the theme and branding keys listed above, a saved dashboard value wins over yours.
 4. **Check the companion key.** `chrome.title` needs `chrome.header`, the `streamActivity` option needs `chrome.loader: 'steps'`, and `chrome.guide.minimize` has no effect in a docked layout.
 5. **Check for a saved position.** Moss keeps the window's position and size for the browser tab, so a new `modal.defaultPosition` or `modal.defaultSize` shows in a new tab, or after **Reset Chat Position** in the original header. See [What the user can do](#what-the-user-can-do).
@@ -357,7 +357,8 @@ The window stays anchored to the edges you name, so a window placed with `right`
 ### What the user can do
 
 - **Move:** drag the header, or an empty part of the message list or input area. Buttons don't start a drag.
-- **Resize:** drag the left, right or bottom edge, or a bottom corner. The top edge doesn't resize. There is no visible handle.
+- **Resize:** drag any edge or corner. From 0.17.1, a small tab appears on an edge when the pointer comes near it: one on the left or right edge and one on the top or bottom edge, on the side with more open space. Before 0.17.1, only the left, right and bottom edges and the bottom corners resize, and there is no tab.
+- **Enlarge:** from 0.17.1, with `chrome.header.enlarge: true`, a header button grows the window in one click. See [Header](#header).
 - **Minimum size:** 360 × 400 px.
 - **Stays inside the browser window.** A window that fits keeps its size and moves inside. One that doesn't fit shrinks to the window less 20 px on each side, but not below its minimum size.
 - **Reset:** the original header has a **Reset Chat Position** button that puts the window back at `modal.defaultPosition` and `modal.defaultSize`. The header you get with `chrome.header` has no reset button.
@@ -405,8 +406,16 @@ A `<dialog>` opened with `showModal()` sits above every other element on the pag
 | `chrome.header.statusDotColor` | `string` | `colors.primary` | The dot's color |
 | `chrome.header.newChatIcon` | `'plus' \| 'refresh' \| 'new-chat'` | `'plus'` | The New chat button's icon |
 | `chrome.header.newChatStyle` | `'icon' \| 'outline'` | `'icon'` | From 0.17.0. `'outline'` adds a "New AI chat" label beside the icon, in a pill with a 1px border. See below. |
+| `chrome.header.enlarge` | `boolean` | `false` | From 0.17.1. An **Enlarge chat** button after New chat that grows the floating window. See below. |
 
 With `newChatStyle: 'outline'`, the pill uses `colors.primary`, or the header's text color when `colors.primary` has less than 4.5:1 contrast with `colors.headerBackground`. Where the label would leave the title less than 120px, the button shows the icon alone.
+
+**`enlarge`.** **Enlarge chat** grows the floating window to 640 px wide, or the browser window's width less 20 px on each side if that is narrower, and to the browser window's height less 20 px top and bottom, keeping the edges the window is anchored by. It never makes the window smaller. The button then becomes **Restore chat size**, which gives back the size the user had chosen, in the same place if the window hasn't moved since.
+
+- The enlarged size lasts through closing the chat and a reload in the same tab. A guide starting restores it.
+- Resizing the window by hand or resetting its position turns the button back to **Enlarge chat**. So does an open at a position passed to `openChat()`.
+- There is no button in a docked layout, on a minimized window, or where the window already fills the browser window, as on a phone.
+- It needs `chrome.header`: the original header never shows it.
 
 The header with a title has no **Reset Chat Position** button and no language menu.
 
@@ -470,9 +479,13 @@ See [Support ticket handoff](/en/sdk/support-ticket-handoff) for how filing work
 
 | Key | Type | Default | What it does |
 |-----|------|---------|--------------|
+| `chrome.message` | object | unset | From 0.17.1. Set it, even as `{}`, to space answers on an 8 px grid: lines 1.5 times the text (in place of `typography.lineHeight.sm`), lists indented 20 px and their items 4 px apart. These are pixels whatever your page's root font size. Unset, answers keep the older layout. |
 | `chrome.message.paragraphGap` | `string` | unset: no gap | Space between paragraphs, lists and other blocks in an answer |
 | `chrome.relatedArticles.variant` | `'cards' \| 'list'` | `'cards'` | The related-articles list under an answer: bordered cards, or plain rows with a document icon |
-| `chrome.loader` | `'line' \| 'steps'` | `'line'` | What shows while Moss works: one line of changing status text, or a short list of what Moss is doing. From 0.17.0, the `AgentProvider` option `streamActivity: true` (off by default) adds the backend's live steps to `'steps'`; it needs proxies that pass Server-Sent Events, or the loader shows its fixed rows. |
+| `chrome.loader` | `'line' \| 'steps'` | `'line'` | What shows while Moss works: one line of changing status text, or a short list of what Moss is doing. From 0.17.0, the `AgentProvider` option `streamActivity: true` (off by default) adds the backend's live steps to `'steps'`; it needs proxies that pass Server-Sent Events, or the loader shows its fixed rows. From 0.17.1, it also shows the answer's text as it is written; see `streamPacing` in [Configuration](/en/sdk/configuration). |
+| `chrome.activitySteps` | `'bold' \| 'quiet'` | `'bold'` | From 0.17.1. How the activity steps look: in the step loader and, with `streamActivity`, above an answer. See below. |
+
+**`activitySteps`.** `'bold'` is a card with a 1 px border and a tinted fill: finished steps are in the primary text color with a filled check in `colors.primary`, and the others in the secondary text color. `'quiet'` has no card: the steps sit at the reply's left edge in its text size and the secondary text color, with small outline icons in the tertiary text color, and only the icon of the step in progress takes `colors.primary`. Any other value is `'bold'`. Both looks carry the same `activity-…` [style hooks](#style-hooks).
 
 ### Guide offer and guide
 
@@ -484,17 +497,28 @@ These keys change how a guide is offered and how a running guide looks. [Guides 
 | `chrome.guideOffer.icon` | `'emoji' \| 'outline' \| 'none'` | `'emoji'` | 🚀, an outline rocket in the button's text color, or no icon |
 | `chrome.guide.pageTint` | `boolean \| { color?, opacity? }` | unset: no tint | Dims the page around the current step's targets. `true` uses `rgb(31, 34, 46)` at `0.36`. |
 | `chrome.guide.targetBadges` | `'within-step' \| 'step'` | `'within-step'` | What the badge on a highlighted element shows. See below. |
-| `chrome.guide.nextBesideInput` | `boolean` | `true` | A Next button beside the input on steps with nothing to click |
-| `chrome.guide.nextInBar` | `boolean` | `true` | `false` moves the guide bar's Next beside the input |
+| `chrome.guide.nextPosition` | `'plan' \| 'input' \| 'both'` | `'both'` | From 0.17.1. Where Next sits: in the guide bar, beside the input, or both. See below. |
+| `chrome.guide.nextBesideInput` | `boolean` | `true` | Deprecated: use `nextPosition`. `false` is `'plan'`. |
+| `chrome.guide.nextInBar` | `boolean` | `true` | Deprecated: use `nextPosition`. `false` is `'input'`. |
 | `chrome.guide.minimize` | `boolean` | `false` | From 0.17.0. Lets the user minimize the floating window while a guide runs. See below. |
 
 **`pageTint`.** The chat panel never dims, and clicks still reach the page. The tint stays up while Moss works on the next step and lifts on a step with nothing highlighted. Give `color` as an opaque color: its alpha would multiply with `opacity`.
 
 **`targetBadges`.** With `'within-step'`, a step with several targets numbers them 1, 2, 3, and a single target has no badge. With `'step'`, the badge shows the guide's step number, as in the guide bar: once on a group of targets, and on each of several scattered targets, which are options for the same step. `'step'` also asks Moss to name several targets in words instead of numbering them 1, 2, 3.
 
-**`nextBesideInput` and `nextInBar`.** With `nextInBar: false`, the guide bar shows only the plan and its progress, and Next sits beside the input on every step where the bar would have shown it. With both set to `false` there is no Next at all, and a development build logs a warning.
+**`nextPosition`.** From 0.17.1.
 
-**`minimize`.** The header gets a Minimize button, and the "Highlighted item is behind this panel." strip gets a **Minimize** action. A minimized window shows only its header and the guide bar, with Next in the bar even under `nextInBar: false`. It keeps its width and the edge it is anchored to, steps aside from highlights, and can be dragged. These bring the full window back:
+| `nextPosition` | Guide bar | Beside the input |
+|----------------|-----------|------------------|
+| `'plan'` | Next | none |
+| `'input'` | none: the bar shows only the plan and its progress | Next on every step the bar's Next would have shown, click steps included |
+| `'both'` (default) | Next | Next on steps with nothing to click |
+
+Beside the input, Next is a pill as tall as the input. It pulses up to three times when a new step becomes current, and never under `prefers-reduced-motion: reduce`. A minimized window shows Next in the guide bar whatever `nextPosition` says. Any value other than the three counts as unset.
+
+**`nextBesideInput` and `nextInBar`.** Deprecated. While `nextPosition` is unset they work as before: `nextInBar: false` is `'input'`, and `nextBesideInput: false` is `'plan'`. With both set to `false` there is no Next at all, and a development build logs a warning. Once `nextPosition` is set they are ignored; a development build says so once, and the published package prints no warning.
+
+**`minimize`.** The header gets a Minimize button, and the "Highlighted item is behind this panel." strip gets a **Minimize** action. A minimized window shows only its header and the guide bar, with Next in the bar whatever `nextPosition` says. It keeps its width and the edge it is anchored to, steps aside from highlights, and can be dragged. These bring the full window back:
 
 - the header's Expand button;
 - `openChat()`, `toggleChat()` or a `data-moss-trigger` element;
@@ -525,7 +549,7 @@ From 0.17.0. Both keys are off when unset.
 | Key | Type | Default | What it does |
 |-----|------|---------|--------------|
 | `chrome.feedback.askWhatWentWrong` | `boolean` | `false` | After a thumbs-down on an answer, ask what went wrong: a short list of reasons, an optional comment and Skip |
-| `chrome.feedback.sessionRating` | `'thumbs' \| 'stars'` | `'thumbs'` | How the end-of-session card asks for a rating. `'stars'` asks for 1 to 5, with an optional comment at any score. |
+| `chrome.feedback.sessionRating` | `'thumbs' \| 'stars'` | `'thumbs'` | How the end-of-session card asks for a rating. `'stars'` asks for 1 to 5. From 0.17.1, a score of 3 or below asks for an optional comment and a 4 or 5 is thanked at once; on 0.17.0, every score asks. |
 
 With `'stars'`, 4 and 5 count as helpful and 1 and 2 as not helpful.
 
@@ -663,6 +687,17 @@ Without `unavailable`, a connection failure shows Moss's built-in error message.
 
 With the npm package, the fallback states saved under **Content > Suggested Content** in the dashboard are not applied. Set them in your code.
 
+## What's new in 0.17.1
+
+- [Style hooks](#style-hooks): restyle the widget with `.moss-host::part()` rules in your own CSS
+- `chrome.header.enlarge`
+- `chrome.guide.nextPosition`, which replaces `chrome.guide.nextInBar` and `chrome.guide.nextBesideInput`
+- `chrome.activitySteps`
+- `chrome.message`: set at all, it gives answers 1.5 line height and lists spaced in pixels
+- With `streamActivity`, the answer's text shows as it is written, at the pace the `AgentProvider` option `streamPacing` sets
+- The floating window resizes from every edge and corner, with a tab that appears near the pointer
+- With `chrome.feedback.sessionRating: 'stars'`, only a score of 3 or below asks for a comment
+
 ## What's new in 0.17.0
 
 - `chrome.header.newChatStyle`
@@ -688,7 +723,7 @@ Set `appearance.colors.highlight` to a hex color.
 Set `appearance.typography.fontSize` (and `lineHeight`). The defaults are `rem`, so they also follow your page's root font size.
 
 **Can users resize or move the chat window?**
-Yes, in the floating layout: drag the header to move it, and the left, right or bottom edge or a bottom corner to resize it, down to 360 × 400 px. See [The chat window](#the-chat-window).
+Yes, in the floating layout: drag the header to move it, and an edge or a corner to resize it, down to 360 × 400 px. Before 0.17.1, only the left, right and bottom edges and the bottom corners resize. From 0.17.1, `chrome.header.enlarge: true` also adds an **Enlarge chat** button. See [The chat window](#the-chat-window).
 
 **The chat opens too tall for some screens.**
 Set `modal.defaultSize.height`. Moss also shrinks a window that doesn't fit the browser window, keeping 20 px from each edge.

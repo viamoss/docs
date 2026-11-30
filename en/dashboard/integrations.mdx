@@ -187,6 +187,14 @@ An argument whose input schema sets `"contentEncoding": "base64"` receives a fil
 
 If a tool has the same name as an API action, the API action keeps the name and the MCP tool is not used; the page says so. Rename the API action, or give the server's tools distinct names.
 
+**A company or user id inside an argument.** From 0.17.1, Moss withholds a tool that declares a company or user id inside one of its arguments: in an object or a list of objects, at any depth. Company and user ids are the names the **Built-in rule** covers, in any spelling such as `companyId`, and any argument you set to **Signed-in user's company** or **Signed-in user**. Moss also withholds a tool whose schema refers to a part it can't read, such as an external `$ref`. A withheld tool:
+
+- still appears on this page, but the assistant is never offered it, and a call to it is refused;
+- can't be added to a procedure: saving fails with "Failed to save the procedure", and the error's details say "Unknown action(s)";
+- stays in a procedure that already allows it, but the assistant no longer gets it.
+
+To use the tool, have the server declare the company or user it acts for as a top-level argument. Moss fills or checks a top-level argument from the signed-in user, as the table above describes.
+
 **Tool changes** records tools the server added, removed or changed. If a procedure uses a tool the server no longer lists, the page warns you. That is a change on the server, not a Moss error: the procedure runs without the tool until the server lists it again or you remove it from the procedure.
 
 ### Dry run and live calls
@@ -207,7 +215,7 @@ A new connection is in dry run: tool calls are recorded but never sent, and the 
 
 ### Use the tools in a procedure
 
-In the procedure editor, pick tools under **Tools it can use > MCP tools**, or type `@` in the procedure text to insert one. See [Procedures](/en/dashboard/procedures).
+In the procedure editor, pick tools under **Tools it can use > MCP tools**, or type `@` in the procedure text to insert one. See [Procedures](/en/dashboard/procedures). From 0.17.1, a tool that declares a company or user id inside an argument can't be added; see [Tools and their arguments](#tools-and-their-arguments).
 
 ## Zendesk
 
