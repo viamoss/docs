@@ -17,7 +17,7 @@ Moss SDK는 웹 앱에 Moss 어시스턴트를 넣습니다. 사용자가 보고
 3. **질문과 페이지를 Moss 백엔드로 보냅니다.** 백엔드는 지식 베이스와 지금까지의 대화를 바탕으로 답합니다.
 4. **답변을 채팅 패널에 보여 줍니다.** 답변이 가이드라면 페이지의 요소를 하이라이트합니다.
 
-채팅 패널과 가이드 UI는 [Shadow DOM](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM) 안에 렌더링되므로, 페이지의 스타일 규칙이 닿지 않습니다. `AssistantButton`처럼 `AgentProvider` 안에 렌더링하는 컴포넌트는 페이지에 일반 요소로 렌더링됩니다. [Shadow DOM](/ko/sdk/advanced#shadow-dom)을 참고하세요.
+채팅 패널과 가이드 UI는 [Shadow DOM](https://developer.mozilla.org/en-US/docs/Web/API/Web_components/Using_shadow_DOM) 안에 렌더링되므로, 페이지의 스타일 규칙이 닿지 않습니다. 단, 0.17.1부터는 위젯의 [스타일 훅](/ko/sdk/appearance#스타일-훅)을 위한 규칙이 닿습니다. `AssistantButton`처럼 `AgentProvider` 안에 렌더링하는 컴포넌트는 페이지에 일반 요소로 렌더링됩니다. [Shadow DOM](/ko/sdk/advanced#shadow-dom)을 참고하세요.
 
 ## 통합 방법
 

@@ -138,9 +138,9 @@ Moss를 필요할 때만 마운트한다면, `shouldStartMoss()`가 이 표시�
 
 ## Shadow DOM
 
-npm 패키지의 `AgentProvider`는 React 트리에서 프로바이더가 있는 자리에 호스트 요소 `<div id="clippy-shadow-host">`를 렌더링합니다. 이 요소는 왼쪽 위에 `position: fixed`로 놓이며 `z-index: 2147483647`입니다. 채팅 패널과 가이드 UI는 이 요소의 열린 섀도 루트 안에 렌더링됩니다. (`clippy`는 예전 이름이며, 이 id는 0.17.0에서도 바뀌지 않았습니다.)
+npm 패키지의 `AgentProvider`는 React 트리에서 프로바이더가 있는 자리에 호스트 요소 `<div id="clippy-shadow-host">`를 렌더링합니다. 이 요소는 왼쪽 위에 `position: fixed`로 놓이며 `z-index: 2147483647`입니다. 채팅 패널과 가이드 UI는 이 요소의 열린 섀도 루트 안에 렌더링됩니다. (`clippy`는 예전 이름이며, 이 id는 0.17.0에서도 바뀌지 않았습니다.) 0.17.1부터 이 요소에는 `moss-host` 클래스도 붙습니다.
 
-- **페이지의 CSS 규칙은 섀도 루트 안의 Moss 요소에 적용되지 않고**, 그 안의 Moss 스타일도 페이지에 닿지 않습니다.
+- **페이지의 CSS 규칙은 섀도 루트 안의 Moss 요소에 적용되지 않고**, 그 안의 Moss 스타일도 페이지에 닿지 않습니다. 0.17.1부터는 `.moss-host::part(<name>)` 규칙이 예외입니다. [스타일 훅](/ko/sdk/appearance#스타일-훅)을 참고하세요.
 - **크기는 루트 글꼴 크기를 따릅니다.** 위젯의 크기는 `rem` 단위이므로 페이지의 `html` 글꼴 크기에 맞춰 커지고 작아집니다.
 - **프로바이더의 자식 요소는 섀도 루트 밖에 렌더링됩니다.** `AssistantButton`, `FloatingActionBar`, 그리고 `AgentProvider`에 넘긴 자체 컴포넌트는 페이지의 일반 요소입니다.
 - **`document.querySelector`로는 섀도 루트 안의 요소를 찾을 수 없습니다.** 자동화 테스트에서는 `#clippy-shadow-host`를 선택한 뒤 열린 섀도 루트 안으로 들어가세요.
