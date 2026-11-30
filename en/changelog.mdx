@@ -9,6 +9,300 @@ icon: "clock-rotate-left"
 Notable customer-visible changes to the Moss SDK (`@viamoss/moss-sdk`) and the
 Moss dashboard. From v0.13.0, the SDK version tracks the Moss platform version.
 
+## 0.17.1 — 2026-11-30
+
+### Added
+
+- **Style hooks: restyle the widget from your own CSS.** The element
+  that holds the widget has the class `moss-host`, and the start screen's
+  elements carry CSS Shadow Parts names: the panel, the header and its
+  buttons, the suggested questions, Recent chats, Recommended articles, the
+  input and the footer. So do the activity steps: the step loader, each step
+  with its icon, its text and what it found, and the steps above an answer
+  with their toggle, count and list. A step's row and icon also carry its
+  state, such as `activity-failed`. A rule in your page's stylesheet such as
+  `.moss-host::part(header) { padding: 12px 16px; }` overrides the widget's
+  own style for that property, with no `!important`. The SDK README lists the
+  names and the rules, and the SDK exports them as `MOSS_PART_NAMES`. The
+  names are public API: a rename keeps the old name for at least one minor
+  release. Without such rules, nothing changes.
+  A running guide carries names too: the guide bar with its step, progress,
+  Next, hint, step list and Exit guide (`guide-…`), and Next beside the input
+  (`next-button`). An answer being written carries two: the line on its
+  edge, `streamed-answer-progress`, and the line that says a guide is being
+  prepared, `streamed-answer-preparing`.
+- **Two looks for the activity steps.** `appearance.chrome.activitySteps`
+  sets how the steps look, in the step loader
+  (`appearance.chrome.loader: 'steps'`) and, with `streamActivity`, above an
+  answer. `'bold'`, the default, is the card from 0.17.0. `'quiet'` is new:
+  no card, the reply's text size and left edge, and every row in the
+  secondary text color (`colors.text.secondary`). Its icons are small
+  outlines in the tertiary text color (`colors.text.tertiary`), and only the
+  icon of the step in progress takes `colors.primary`. In `'quiet'`, a
+  finished step, one in progress, one waiting and one that failed each have
+  their own icon: a check, a turning arc, a ring and a cross. Both looks
+  carry the same style hooks. Unless you set `'quiet'`, the only change is
+  the tighter card under Changed.
+- **The answer appears as it is written.** With `streamActivity: true` and
+  `appearance.chrome.loader: 'steps'`, the reply's text now fills the reply
+  bubble while Moss writes it, after the steps, where it used to arrive whole
+  at the end. The text is revealed at a steady pace, a few characters at a
+  time, not in the uneven pieces it arrives in. It is at most about 0.3
+  seconds behind what has arrived, and the first words show as soon as they
+  come. `streamPacing: false` shows the text as it arrives, and so does a
+  reader's reduced-motion setting. A backslash-escaped character, such as
+  `\*.csv`, shows as the finished answer shows it, `*.csv`, and the text
+  after it keeps coming. Bold or italic text followed directly by a link or
+  code, such as `**Settings**[the guide](…)`, shows as bold or italic as it
+  is revealed, without its asterisks. Buttons, highlights, guides and sources
+  still arrive with the finished answer. The chat follows the text down only
+  until the answer's start reaches the top of the chat, so a long answer keeps
+  its start in view while the rest is written below it, and the finished
+  answer stays there. While the answer is written, a reader who has scrolled
+  up is not moved. The text can stop a few seconds before the answer is done,
+  for example while a guide is prepared. So from the first text until the
+  finished answer replaces it, a thin line moves along the bubble's bottom
+  edge, in `colors.primary`; with `prefers-reduced-motion: reduce` it holds
+  still. A screen reader hears "Still working" once when the text has paused.
+  The line has the style hook `streamed-answer-progress`: it draws in its
+  `color`, and `display: none` hides it. When the answer offers a guide, a
+  line under the text says "Preparing your guide" and counts the guide's steps
+  as they are prepared ("Preparing your guide · 3 steps"), until the finished
+  answer brings Start guide; while it shows, a screen reader hears "Preparing
+  your guide" in place of "Still working". The count is a preview: the guide
+  may have a step more or fewer. That line has the style hook
+  `streamed-answer-preparing`: it draws in its `color`, and `display: none`
+  hides it. `streamActivity` stays off by default. A 0.17.0 SDK on a 0.17.1
+  backend shows the steps and the finished answer, as before, and so does a
+  0.17.1 SDK on a 0.17.0 backend. Self-hosted: the proxy settings for
+  Server-Sent Events are unchanged.
+- **Where the guide's Next sits: `appearance.chrome.guide.nextPosition`.**
+  `'plan'` puts Next in the guide bar only. `'input'` puts it beside the chat
+  input only, on every step the bar's Next would have shown on. `'both'`, the
+  default, keeps it in the bar and also beside the input on steps with
+  nothing to click, as before. A minimized chat shows Next in the bar
+  whatever the setting. `chrome.guide.nextInBar` and
+  `chrome.guide.nextBesideInput` are deprecated: they work as before while
+  `nextPosition` is unset (`nextInBar: false` is `'input'`,
+  `nextBesideInput: false` is `'plan'`), and are ignored once it is set.
+  Without the new key, Next stays where it was.
+- **Resizing the chat is easier to find.** A small tab appears on the chat
+  panel's edge when the pointer comes near it, and the top edge now resizes
+  too. With `appearance.chrome.header.enlarge: true`, the header gets an
+  Enlarge button that makes the panel 640 px wide and as tall as the window;
+  the same button puts it back.
+- **A Guide column on the Sessions page.** It shows whether the user started
+  an interactive guide in the session: with Start guide, a yes to the offer,
+  or "guide me through…". A guide that was only offered doesn't count.
+  Filters → Outcome has an "Interactive guide" filter (All, Started, Not
+  started), which Export follows, and the session export gains a
+  `guide_used` column after `session_score`. Sessions from before 0.11.0 can
+  show a guide that was only offered as started.
+
+### Changed
+
+- **Done on the finished-guide card closes the chat.** It ends the guide, as
+  before, and closes the chat; reopening Moss shows the conversation. The
+  card sits after the guide's last answer, reads "Goal complete!" with a
+  check icon in place of the 🎉, and with
+  `appearance.chrome.feedback.askWhatWentWrong` a 👎 on it offers the guide's
+  reasons, then the footer's Open a ticket link, when set, and New AI chat,
+  with no comment box.
+- **Answers have more room with `appearance.chrome.message`.** With the key
+  set, even as `{}`, an answer's lines are 1.5 times its text, its lists are
+  indented 20 px and their items sit 4 px apart, whatever the page's root
+  font size. Without it, answers keep their layout.
+- **A tighter activity steps card.** The default (`'bold'`) card has less
+  space inside: 8 px above and below and 12 px at the sides, where it had 12
+  and 16, and half the gap between its rows.
+- **Website sources: upgrade before 10 December 2026 (self-hosted).** Website
+  sources are scraped through Firecrawl, which switches off the API version
+  that earlier releases call on 10 December 2026 at 15:00 UTC. From then on,
+  an earlier release fails on every page when a website source is added or
+  refreshed. 0.17.1 calls the current API. Sources from uploaded Markdown
+  files, Document360 and Intercom don't use Firecrawl. The host to allow,
+  `api.firecrawl.dev`, and `FIRECRAWL_API_KEY` are unchanged.
+- **Website sources: a refresh reads each page as it is now.** Firecrawl
+  could answer with a copy of a page it had cached earlier, so a recent edit
+  could be missed. Each page is now fetched live, in one request to Firecrawl
+  where it took two.
+- **Session rating with stars: a comment only for a score of 3 or below.**
+  With `appearance.chrome.feedback.sessionRating: 'stars'`, a score of 3 or
+  below asks for an optional comment, as before, and a 4 or 5 asks for none.
+  After New AI chat, a 4 or 5 is thanked and the card closes. When a
+  timed-out chat is reopened, a 4 or 5 is thanked and the card stays open.
+  The row has no "Very dissatisfied" and "Very
+  satisfied" labels under it; each star still names its place on the scale
+  to screen readers and in its tooltip. The card after New AI chat now uses
+  your appearance's text sizes, surface, border and corner radius.
+- **Next beside the input is a pill, without the bubble.** The Next button
+  beside the chat input is now fully round and as wide as its label. The
+  "Click Next when you're ready." bubble above it is gone; the same line in
+  the guide bar, shown while Next is in the bar, is unchanged. When a new
+  step becomes current, a soft ring spreads out from the button up to three
+  times, and never under `prefers-reduced-motion: reduce`. This applies
+  wherever Next shows beside the input, `chrome.guide.nextInBar: false`
+  included.
+- **Less for Moss to write before Start guide.** On a reply that offers a
+  guide, Moss is asked to write less after the answer's text to prepare the
+  guide, most of all for a guide in English, so Start guide can follow the
+  text sooner. The guide is the same. This applies where an application's
+  guides are planned with a decision provider (`plan_execute`); other
+  applications are unchanged.
+- **Procedures: lookups in one step run together.** When the model asks for
+  several lookups at once, they now run at the same time, where they ran one
+  after another. A lookup is an MCP tool its server marks read-only
+  (`readOnlyHint`), an API action that uses GET, or one of Moss's own reads,
+  such as a knowledge-base search. Every other call runs alone, in the order
+  the model asked for it, and no lookup runs ahead of a call asked for
+  before it. The model gets the results, and the session records them, in
+  that order. Self-hosted: `LLM_MAX_CONCURRENT_TOOL_CALLS` caps how many
+  lookups one turn runs at once, 10 by default. Moss also reports where a
+  procedure stands as part of its reply, so that report no longer costs a
+  model call of its own.
+- **A new rule for procedures that Copilot and self-healing write.** When
+  they draft or propose a procedure, they are now told to put the lookups
+  that don't depend on each other in one step, to use a result an earlier
+  step fetched unless a step in between may have changed it, and to give a
+  call that changes something, such as creating a record, its own step after
+  the checks and the confirmation it depends on. The `policy_text`
+  description of the MCP tool `save_procedure` says the same. Procedures
+  already saved, and procedures imported from a document, are unchanged.
+
+### Fixed
+
+- **New AI chat on a chat that is already new.** While the chat connects and
+  before the first question, with no guide, card, support handoff notice or
+  error up, the header's New AI chat button is disabled and dimmed, so a click
+  no longer replaces the empty chat with another. From the Recent chats list,
+  or an earlier chat opened from it, New AI chat returns to the start screen.
+  After a New AI chat from the keyboard, the focus moves to the message box.
+- **Clicks in the chat while the message box is focused.** With the message
+  box focused, a click or a tap on Next beside it, Send, the attach button, a
+  file's remove button or a button in the latest reply, such as Start guide,
+  could do nothing: with reduced motion on, or on a slow click otherwise. It
+  now works the first time.
+- **Guide steps on a late item of a long menu.** Moss read only the first 10
+  items of any list on the page, so a guide step that opened a later item of
+  a navigation menu, such as the last item of a 14-item main navigation, had
+  nothing to highlight and said to click Next instead. A list in a navigation
+  or a menu (`nav`, or the role `navigation`, `menu`, `menubar`, `tablist` or
+  `tree`) now gives Moss up to 50 items, and the step highlights its item.
+  On a page, the items past each list's 10th, with everything in them, add
+  at most 150 elements; once those are given, a list in a navigation gives
+  its first 10 too, so a large sidebar can't crowd out the rest of the page.
+  Other long lists, such as a table's rows, still give their first 10.
+- **A confirmation card asks once.** With an OpenAI model, a procedure that
+  ends in a confirmation card could first ask the user to confirm its values
+  in chat, so the user confirmed twice. The card is now the confirmation,
+  unless the procedure says to ask first. Tools also reach OpenAI models
+  without strict mode, which had made every argument of a tool required.
+- **Later turns keep what earlier actions returned.** The model saw only the
+  messages of earlier turns, so a turn fetched again what an API action or an
+  MCP tool had returned the turn before. What those calls returned now goes
+  with the reply into later turns, so the model can use it instead of
+  calling again. Users still see only the messages. Knowledge-base searches
+  and page reads aren't carried over. Self-hosted: what those calls
+  returned, up to 10,000 characters a call, is now stored on the reply in
+  the session log, whether or not the application's Record API logs switch
+  is on. Before, only a confirmed card's results were stored this way.
+- **Requests through the dashboard to the backend.** The dashboard passes a
+  request's body on to the backend as it arrives, where it read the whole
+  body first. A request with `Expect: 100-continue` got a 502 and now goes
+  through. The size limits are unchanged, such as 10 MiB under `/api/v1`, and
+  a larger body is still refused.
+- **Dashboard uploads behind NGINX ingress (self-hosted).** The Helm chart
+  sets the dashboard ingress's body limit to 11m, for ingress-nginx and for
+  the F5 NGINX Ingress Controller, just above the dashboard's own 10 MiB
+  limit. Both controllers default to 1m, so a request between 1m and 10 MiB
+  got a 413 from the controller. Your own `dashboard.ingress.annotations`
+  are merged with these, and setting either annotation yourself overrides
+  it. For Traefik, Envoy Gateway or ALB, the chart's `docs/request-limits.md`
+  has the setting.
+
+### Security
+
+- **Error text in logs, traces and alerts (self-hosted).** Two kinds of error
+  quote what they were given: an HTTP client quotes a header value it refuses
+  to send, which can be an API key, and a validation error quotes the value
+  it rejects, which can hold a password. The quoted value is now left out of
+  the backend's and the worker's logs, exported logs and traces, a job's
+  crash output and Slack alerts; most show `<withheld>` in its place. The
+  text before it and every other line, stack frames included, are kept. This
+  goes for every validation error written there, one about a model's output
+  included: it keeps the field and the reason, and loses the value.
+- **URLs of outgoing requests in traces and logs (self-hosted).** The trace
+  span of a request Moss sends, and the line its HTTP client logs for it, now
+  keep the URL's parameter names and show `<withheld>` for every value, an
+  ordinary one such as `page=2` included, and for the fragment. A parameter
+  whose name holds a URL or an `@` shows `<withheld>` whole. A user name and
+  password in the address show as `REDACTED:REDACTED`. That covers the
+  signed URLs of page images and storage objects. The request to a Slack
+  webhook is no longer traced.
+- **URLs in the worker's job logs (self-hosted).** The job that scrapes a
+  source's pages wrote a page's whole URL in its log lines, and the job that
+  discovers them wrote the last part of one with its query. Those two, and
+  the jobs that import a URL list and annotate images, also wrote the
+  source's own URL as they started. A page that failed to load had its URL
+  written again inside the error's text, with any token in its query. All of
+  these now show a URL the way the trace spans above do. The scraper's lines
+  also give the page's ID, so a line still points to one page. In an error's
+  text this goes for every URL, and anything written directly after a URL
+  that has a query, such as a closing quote, is withheld with its last value.
+  Two of the scraper's error lines about images now give the error's text
+  in the line, and their traceback keeps the stack frames without the chain
+  of causes.
+- **URLs in all log, alert and trace text (self-hosted).** The rule for a URL
+  now runs wherever text leaves the backend, the worker and a job: every log
+  line, the exported logs, the backend's Slack alerts, and the text on a
+  trace span (an error's message and stack trace, and free-text attributes).
+  Any URL there, one of Moss's own included, keeps its host, path and
+  parameter names and shows `<withheld>` for each query value and the
+  fragment, and `REDACTED:REDACTED` for a user name and password. A query
+  value is no longer something to search your logs by: search by the path,
+  the host or an ID. The span of a request the backend received keeps that
+  request's URL whole. A JSON log line is rewritten as JSON and still parses;
+  a JSON value inside a line is too, except in rare forms such as one with a
+  repeated key. The database lines the backend logs at startup now give the
+  host, port, database, user and `sslmode` as separate fields, not as a URL.
+  Not covered: a secret in a URL's path, except in an API action's trace
+  span (below); a server access log if you turn one on; and the role step
+  of the migrate Job (with `roles.enabled` or `lifecycle.provisionRole`),
+  which hides only a database URL's password.
+- **Database migrations' output and API actions' trace spans (self-hosted).**
+  The database migrations that the Helm chart's migrate Job runs now write
+  their log lines and an error's traceback under the rule for URLs above,
+  so a database error no longer prints a URL's password or query values.
+  The trace span of an API action's request records the host and the
+  action's path template, such as `/users/{user_id}`, so a secret in the
+  action's base URL or in a path value is no longer exported.
+- **Task arguments in the worker's exported logs (self-hosted).** The records
+  the worker exports when a task succeeds or fails no longer carry the task's
+  arguments, and show `<withheld>` in their place. The arguments held the
+  page URLs given when a website source is imported from a URL list, and the
+  encrypted API token of a Document360 or Intercom source. The worker's
+  console lines for the same events never held them.
+- **Rejected settings in the startup log (self-hosted).** A backend that
+  refuses to start over a setting it cannot use no longer writes the value it
+  was given, so a key pasted into the wrong setting stays out of the log. The
+  refusal names the setting, or for `LLM_PROFILES` the profile and the field,
+  and gives the reason, such as the values it accepts. A field or a profile
+  whose name is not a valid one is pointed to by its position, as in "its 5th
+  field". A valid profile name is still shown, and so are a model name the
+  backend knows and the host of an endpoint a check refuses.
+- **MCP tools with a company or user inside an argument.** A tool from an
+  application's MCP connection is no longer offered to the model when it
+  declares a company or user id inside an argument (in an object, or in a
+  list of objects), or when it refers to a part of its schema Moss can't
+  read, such as an external `$ref`. A call that writes a company or user id
+  inside an argument is refused. After the upgrade, a published procedure
+  that allows such a tool no longer gets it. Self-hosted: each backend
+  process logs a withheld tool once per application, as a warning with the
+  event `mcp_tool_withheld`, the tool's name and the reason, when it first
+  leaves the tool out. To keep using a tool, declare the company or user it
+  acts for as a top-level argument, which Moss fills or checks from the
+  signed-in user, as before.
+
 ## 0.17.0 — 2026-11-24
 
 0.17.0 rebuilds data retention, adds feedback, earlier-chat and guide
