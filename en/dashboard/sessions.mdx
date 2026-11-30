@@ -51,6 +51,7 @@ The three cards count the whole application over all time. Filters and search do
 | **Last Activity** | When the last message was written. |
 | **Steps** | How many messages the session holds: the user's questions, the actions the user took on the page while Moss guided them, and the assistant's answers. A turn that failed or was replaced is not counted. |
 | **Tool runs** | How many steps Moss recorded in the session, not only actions: one filed ticket usually adds several. See [What Tool runs counts](#what-tool-runs-counts). |
+| **Guide** | From 0.17.1. An icon, "Interactive guide started", when the user started an interactive guide in the session: with **Start guide**, a yes to the offer, or a request such as "guide me through…". A guide that was only offered doesn't count. Sessions from before 0.11.0 can show a guide that was only offered as started. |
 | **Recording** | A camera icon when the session has a recording you can replay. |
 | **Rating** | The user's rating of the whole session: a score from 1 to 5, or a thumbs up or down. Hover to see when it was given and, for a score or a thumbs down, the user's comment. A dash means no rating. |
 
@@ -88,6 +89,7 @@ Select **Filters** to narrow the list. Each active filter shows as a chip next t
 | **Outcome** | **Answer status** | **Answered**: every knowledge-base search in the session found a good match. **Content gap**: at least one search did not (see [Content Gaps](/en/dashboard/analytics#content-gaps)). A session that never searched the knowledge base matches neither. |
 | | **Resolution** | **Resolved**: the session was rated helpful, or the user finished an interactive guide in it. **Unresolved**: everything else, including sessions nobody rated. |
 | | **Recording** | Have (**Yes**) or don't have (**No**) a recording. |
+| | **Interactive guide** | From 0.17.1. The user **Started** an interactive guide in the session, or it was **Not started**, as the **Guide** column shows. |
 | **Tool runs** | One or more names | Recorded at least one of the steps you tick. The list holds only names recorded in this application, and appears once there is one. Besides tools, it holds lookups and events such as `search_knowledge_base` and `handoff_submitted` (see [What Tool runs counts](#what-tool-runs-counts)). |
 
 Links from the **Analytics** page open this list with filters already set, including some the **Filters** panel does not offer, such as **Article** and **Content-gap window**. They show as chips too. When you came from **Top Questions**, **Back to Top Questions** takes you back to it with the same date range.
@@ -99,7 +101,7 @@ Links from the **Analytics** page open this list with filters already set, inclu
 | Answers users disliked | **Filters > Feedback > Message Rating > Unhelpful**. To see the sessions users rated badly as a whole, use **Session Rating > Unhelpful** instead (a score of 1 or 2 counts as unhelpful). |
 | Sessions with a thumbs-down reason | Open a session from the **Message Rating > Unhelpful** list; the reason shows next to the rating on each answer. **Analytics > Feedback** counts the reasons across the application. |
 | Sessions with a support ticket or a handoff to a person | **Filters > Tool runs**, then tick `zendesk_ticket` (Zendesk tickets) or `intercom_conversation` (Intercom handoffs). This finds every session in which the assistant drafted one, including drafts the user cancelled; each session's card says how it ended. In Zendesk itself, tickets from Moss carry the `moss-created` tag (see [Support ticket handoff](/en/sdk/support-ticket-handoff)). |
-| Sessions in which the user followed an interactive guide | There is no filter for this in 0.17.0. **Resolution > Resolved** includes sessions where the user finished a guide, mixed with sessions rated helpful. In a session, each step the user completed on the page shows as its own card (see [The transcript](#the-transcript)), and in a **Full transcript** export it is a `system_continuation` row. |
+| Sessions in which the user followed an interactive guide | From 0.17.1, **Filters > Outcome > Interactive guide > Started**. In 0.17.0 there is no filter for this: **Resolution > Resolved** includes sessions where the user finished a guide, mixed with sessions rated helpful. In a session, each step the user completed on the page shows as its own card (see [The transcript](#the-transcript)), and in a **Full transcript** export it is a `system_continuation` row. |
 | Questions the knowledge base could not answer | **Filters > Outcome > Answer status > Content gap**, or **Analytics > Content Gaps** for the questions themselves. |
 | Sessions that used one knowledge-base article | **Analytics > Articles**, then **Sessions** on the article's row. |
 | One user's sessions | **Filters > People & time > User ID**, or open the user from the **Users** page and select **View All Sessions**. |
@@ -243,7 +245,7 @@ How long recordings are kept is set separately from conversations under **Config
 The widget decides when to start a new chat: by default after 30 minutes of inactivity or 2 hours in all. See [Sessions](/en/sdk/api/session) for where to set both. Separately, the server marks a session closed after 30 minutes without a message, and a new message reopens it.
 
 **Can I see which sessions used an interactive guide?**
-Not with a filter in 0.17.0. See [Finding the sessions you need](#finding-the-sessions-you-need) for what comes closest.
+From 0.17.1, yes: the **Guide** column marks them, and **Filters > Outcome > Interactive guide** finds them. In 0.17.0 there is no such filter; see [Finding the sessions you need](#finding-the-sessions-you-need) for what comes closest.
 
 **Where do 1 to 5 scores and thumbs-down reasons show up?**
 Scores: in the **Rating** column, on the session page, under **Analytics > Feedback**, and in both export types. Reasons: on each answer on the session page, under **Analytics > Feedback**, and in the **Full transcript** export. Turn them on in the widget with `chrome.feedback.sessionRating: 'stars'` and `chrome.feedback.askWhatWentWrong: true`.

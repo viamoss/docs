@@ -104,7 +104,8 @@ The SDK reads `apiUrl`, `jwt`, `getJwt`, `getBridgeCode` and `applicationId` onc
 | `stability` | `StabilityConfig` | See Advanced | How long the SDK waits for the page to settle before reading it | [Advanced](/en/sdk/advanced#stability-tuning) |
 | `closingChatEndsGuide` | `boolean` | `false` | Closing the chat ends a running guide | [Guides and navigation](/en/sdk/guides-and-navigation) |
 | `enableProactiveGuides` | `boolean` | `true` | `false` turns off announcements and trigger rules set up in the dashboard | [Guides and navigation](/en/sdk/guides-and-navigation) |
-| `streamActivity` | `boolean` | `false` | From 0.17.0. With `appearance.chrome.loader: 'steps'`, shows the backend's steps as they happen, over Server-Sent Events | [Appearance](/en/sdk/appearance) |
+| `streamActivity` | `boolean` | `false` | From 0.17.0. With `appearance.chrome.loader: 'steps'`, shows the backend's steps as they happen, over Server-Sent Events. From 0.17.1, the answer's text also fills the reply bubble as it is written | [Appearance](/en/sdk/appearance) |
+| `streamPacing` | `boolean` | `true` | From 0.17.1. With `streamActivity`, reveals the answer's text at a steady pace as it is written, at most about 0.3 seconds behind what has arrived. `false` shows it as it arrives, and so does a reader's `prefers-reduced-motion: reduce` | — |
 | `replyLinks` | `{ allowedHosts?: string[] }` | — | From 0.17.0. More hosts that replies may link to and load images from | [Below](#replylinks) |
 
 ### Appearance

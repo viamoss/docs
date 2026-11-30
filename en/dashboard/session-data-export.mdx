@@ -30,7 +30,7 @@ The file downloads as `sessions-export-<date>.csv` or `.json`, with the date in 
 An export includes the sessions that match all of the following:
 
 - **The fields in the export panel**: **User ID** (any ID that contains the text, ignoring case), **Created Date** from and to, **Last Activity** from and to, **Session Rating** (Helpful, Unhelpful, Neutral or Not rated) and **Message Rating** (Helpful or Unhelpful). These are separate from the same-named fields in the **Filters** panel: set them here. When the list was opened with a **Created** filter, for example from a **View sessions** link on the **Analytics** page, **Created Date** starts out with that range.
-- **The list's search and outcome filters**, which carry over as they are: the search box, **Topic**, **Answer status**, **Resolution**, **Tool runs**, and the **Article** and **Content-gap window** chips that **Analytics** links add.
+- **The list's search and outcome filters**, which carry over as they are: the search box, **Topic**, **Answer status**, **Resolution**, **Tool runs**, **Interactive guide** (from 0.17.1), and the **Article** and **Content-gap window** chips that **Analytics** links add.
 
 The list's **Recording** filter does not carry over, and the export panel has no field for it.
 
@@ -65,9 +65,10 @@ One row per session, the most recently updated first.
 | `first_user_query` | The first question the user typed. |
 | `has_recording` | `True` or `False`: whether the session has a recording. |
 | `session_score` | The 1 to 5 score, or empty. From 0.17.0. |
+| `guide_used` | `True` or `False`: whether the user started an interactive guide in the session, as the list's **Guide** column shows. From 0.17.1. |
 
 ```text
-session_id,user_id,status,created_at,last_activity_at,message_count,tool_run_count,session_rating,session_comment,first_user_query,has_recording,session_score
+session_id,user_id,status,created_at,last_activity_at,message_count,tool_run_count,session_rating,session_comment,first_user_query,has_recording,session_score,guide_used
 ```
 
 ### Full transcript

@@ -27,9 +27,9 @@ The most common setup: mount `AgentProvider` once near the root of your app, abo
 
 1. **The offer.** When Moss's answer to a question comes with a plan of steps on the page, Moss offers a guide: the answer gets a **Start guide** button. `chrome.guideOffer` changes its label and icon; see [Appearance](/en/sdk/appearance#guide-offer-and-guide).
 2. **The start.** The guide starts when the user clicks **Start guide**, or says yes in the chat. Moss shows the plan in the guide bar and highlights the first step's element.
-3. **Each step.** Moss outlines the element to use and adds a numbered badge when a step has several targets. The user completes the step by using the highlighted element. A step with nothing to click shows **Next** with "Click Next when you're ready."
+3. **Each step.** Moss outlines the element to use and adds a numbered badge when a step has several targets. The user completes the step by using the highlighted element. A step with nothing to click shows **Next**, and while Next is in the guide bar, the bar says "Click Next when you're ready."
 4. **Between steps.** Moss waits for the page to settle, then reads it again and highlights the next step. The guide bar shows "Working…" meanwhile.
-5. **The end.** When every step is done, the guide bar shows "Goal Complete!" with a rating and **Done**.
+5. **The end.** When every step is done, Moss shows "Goal complete!" with a rating and **Done**. From 0.17.1, it is a card after the guide's last answer, and **Done** ends the guide and closes the chat; reopening Moss shows the conversation.
 
 An answer offers a guide only when two dashboard switches are on, both under **Configure > Behavior**:
 
@@ -48,7 +48,7 @@ A new application has **Enable Planning** off, so turn it on to get guides.
 | Step badges | Numbers on the targets of a step that has several | `chrome.guide.targetBadges` |
 | Page tint | Optional dimming of the page around the targets | `chrome.guide.pageTint` |
 | Guide bar | At the top of the chat, under the header: the current step's number and title, and a progress bar. Its chevron opens the full step list. | — |
-| **Next** | In the guide bar, and beside the input on steps with nothing to click | `chrome.guide.nextInBar`, `chrome.guide.nextBesideInput` |
+| **Next** | In the guide bar, and beside the input on steps with nothing to click | From 0.17.1, `chrome.guide.nextPosition`; before, `chrome.guide.nextInBar` and `chrome.guide.nextBesideInput` |
 | **Exit guide** | At the end of the guide bar's step list. It asks "Exit this guide?" before it ends the guide. | — |
 | Panel placement | The floating chat window moves aside from the highlighted element. When it can't, a strip says "Highlighted item is behind this panel." with **Move panel**. | `layout`, `modal` |
 | **Minimize** | From 0.17.0, shrinks the floating window to its header and the guide bar while the guide runs | `chrome.guide.minimize` |

@@ -29,11 +29,13 @@ The [changelog](/en/changelog) says which parts each release has.
 - Recent chats need a 0.17.0 backend.
 - `streamActivity`: without the newer backend's streaming routes, the SDK falls back to ordinary requests, and the step loader shows its fixed rows.
 
-To see which SDK version a page runs, look for the SDK's startup line in the browser console, written at the default log level: `[MossSDK] v0.17.0 initialized …`.
+With `streamActivity`, SDK 0.17.1 on a 0.17.0 backend, and SDK 0.17.0 on a 0.17.1 backend, show the steps and then the finished answer, as 0.17.0 does. The answer's text shows as it is written only when both are 0.17.1.
+
+To see which SDK version a page runs, look for the SDK's startup line in the browser console, written at the default log level: `[MossSDK] v0.17.1 initialized …`.
 
 ## What these docs describe
 
-These docs describe the **latest release, 0.17.0**. Where something is new or changed since 0.16.25, the page says so, for example "From 0.17.0, …". If you run an older version, treat anything without such a note as present in 0.16.25, and check the [changelog](/en/changelog) for what arrived after your version.
+These docs describe the **latest release, 0.17.1**. Where something is new or changed since 0.16.25, the page says so, for example "From 0.17.1, …". If you run an older version, treat anything without such a note as present in 0.16.25, and check the [changelog](/en/changelog) for what arrived after your version.
 
 ## Staying current
 
