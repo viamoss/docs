@@ -214,6 +214,120 @@ A change needs approval in Moss when:
 
 If part of a change is too large to show in full, it cannot be approved in Moss; only **Reject** is offered. Ask the assistant to make the change in smaller steps, or make it in the dashboard.
 
+## From a script or CI
+
+A script or a CI job can create, edit and publish procedures through the same MCP server, with no assistant in between: for example, to keep procedures in a Git repository and publish them from a pipeline. The job calls the tools itself and handles the preview and the apply.
+
+### What the job needs
+
+- **The MCP URL** from the **Connect** card, and **Configure** allowed for the organization under **What assistants may do**.
+- **A personal access token with Configure**, created by the person the job acts as (see [Use a token](#use-a-token)). Store it as a secret in your CI system, never in the repository.
+  - It belongs to that person and keeps the role they had when they created it. If an admin who created it becomes a member, it is revoked the next time they use the dashboard. If they leave the organization, it stays valid until it expires or an admin revokes it.
+  - It lasts 7, 30 or 90 days. Create a new one and update the secret before it expires; an expired or revoked token gets `401` with `invalid_token`.
+  - It works only at the MCP URL it was created for, in the organization it was created in. A staging and a production deployment each need their own URL and token.
+  - Under **Applications**, you can limit it to the applications the job changes.
+
+### Calling the tools
+
+Use any MCP client that speaks Streamable HTTP, and send `Authorization: Bearer <token>` with every request. Moss's server is stateless and accepts only `POST`. Take the application's ID from `list_applications` and a procedure's from `list_procedures`.
+
+A tool's result is JSON, in `structuredContent` and as the same text. A tool that fails sets `isError`, and its text is `{"error": {"code": …, "message": …, "retryable": …}}`.
+
+This example uses the MCP Python SDK 2.x. It is an example, not a supported tool: it previews an edit of a procedure's policy, applies it, and fails when the change needs approval in Moss.
+
+```python
+# An example, not a supported tool: preview a procedure edit, then apply it.
+# MCP Python SDK 2.x: pip install "mcp>=2.3,<3"
+import asyncio, json, os
+
+import httpx2
+from mcp import Client
+from mcp.client.streamable_http import streamable_http_client
+
+URL = os.environ["MOSS_MCP_URL"]        # the MCP URL from the Connect card
+TOKEN = os.environ["MOSS_MCP_TOKEN"]    # a moss_pat_ token, from a CI secret
+ARGS = {
+    "application_id": os.environ["MOSS_APP_ID"],
+    "procedure_id": os.environ["MOSS_PROCEDURE_ID"],
+    "policy_text": open("procedures/refunds.md").read(),
+}
+
+def unpack(result):
+    data = json.loads(result.content[0].text)
+    if result.is_error:  # {"error": {"code", "message", "retryable", ...}}
+        raise SystemExit(f"{data['error']['code']}: {data['error']['message']}")
+    return data
+
+async def main():
+    headers = {"Authorization": f"Bearer {TOKEN}"}
+    async with httpx2.AsyncClient(headers=headers, timeout=120) as http:
+        async with Client(streamable_http_client(URL, http_client=http)) as moss:
+            await moss.list_tools()
+            preview = unpack(await moss.call_tool("save_procedure", ARGS))
+            print(json.dumps(preview["preview"], indent=2))
+            if preview.get("approval_url"):
+                raise SystemExit(f"Approve in Moss first: {preview['approval_url']}")
+            done = unpack(await moss.call_tool("save_procedure", {
+                **ARGS, "apply": True, "preview_token": preview["preview_token"],
+            }))
+            print(json.dumps(done, indent=2))
+
+asyncio.run(main())
+```
+
+### Preview, then apply
+
+`save_procedure` and `set_procedure_status` work as [Previews and approvals](#previews-and-approvals) describes:
+
+1. Call the tool without `apply`. The result has `preview`, `preview_token`, `expires_at`, and `approval_url` when the change needs approval in Moss.
+2. Call it again with the same arguments, `"apply": true` (a JSON boolean, not a string) and the `preview_token`.
+
+The token works once, for 10 minutes (30 when the change needs approval in Moss). An apply can be refused with:
+
+| Code | Why | What the job does |
+|---|---|---|
+| `preview_required` | No `preview_token` was sent. | Preview first. |
+| `preview_mismatch` | The token belongs to another connection, tool, application or set of arguments. | Preview these arguments. |
+| `preview_expired` | The token expired or was already used. | Preview again. |
+| `changed_since_preview` | The data changed after the preview, or the procedure changed while the apply ran. | The error carries a fresh `preview` and `preview_token` (and `approval_url` when needed): check it, then apply that one. |
+| `approval_required` | The change waits for approval in Moss. | See [When a person must approve](#when-a-person-must-approve). |
+| `preview_rejected` | The person rejected the change in Moss. | Stop. |
+
+What the two tools do:
+
+- `save_procedure` without `procedure_id` creates a draft, and needs `name`, `trigger_description` and `policy_text`. With `procedure_id`, it changes only the fields sent. Editing a published procedure changes it live for end users at once and increases its version.
+- `set_procedure_status` with `"status": "published"` puts a procedure live; `"draft"` takes it out.
+- `allowed_terminal_actions` accepts the built-in tools `zendesk_ticket` and `intercom_conversation`, the names of the application's API actions, and the tools of its [MCP server connection](/en/dashboard/integrations#mcp-server). An MCP tool is named `mcp_` plus its name in lowercase, with every character other than a letter, a digit or `_` turned into `_`, cut to 64 characters: `Create-Order` is `mcp_create_order`. It must be on the connection's current tool list. The preview refuses any other name.
+
+### When a person must approve
+
+A change waits for approval in Moss when **Require approval in Moss** is on, or when the token was not created by an admin and the change puts a procedure live: publishing one, or editing a published one. Then the preview has an `approval_url`, and an apply before the approval answers `approval_required` with the same link. Only the person who created the token can approve it, signed in to the dashboard.
+
+The job can either:
+
+- **Wait.** Call the apply again with the same token, every 30 seconds or so. Until someone decides, each call answers `approval_required` and the preview stays unused. It ends when the person approves (the apply goes through), rejects it (`preview_rejected`) or the 30 minutes pass (`preview_expired`).
+- **Fail** with the link, as the example does. A later run previews again, and that preview needs its own approval.
+
+A pipeline that runs with nobody watching needs a token created by an admin, with **Require approval in Moss** off. Then no person checks a change in Moss before it goes live, so review the change where it is written, for example in a pull request.
+
+When a change needs approval and its preview is cut to fit (`approvable: false`), it can't be approved. That happens, for example, when a diff of `policy_text` or `trigger_description` is longer than 4,000 characters. Make the change in smaller edits, or in the dashboard.
+
+### Limits
+
+- **Calls:** 120 tool calls a minute per connection, and at most 20 of them applies. Over a limit, the call returns `rate_limited` with the seconds to wait. The counters are kept per backend process.
+- **Previews:** at most 100 unused previews per connection.
+- **Time:** each call has 90 seconds. A call that times out may still have changed Moss: read the procedure before you preview again.
+- **Size:** a request body is at most 1 MiB, and a result at most 20,000 characters. `policy_text` is at most 8,000 characters, `trigger_description` 2,000, `name` 200, and each list 24 entries.
+- **Wrong tokens:** 120 requests a minute with an unknown, revoked or expired token, from one address, block that address with `429` for the rest of the minute, a working token included. Don't retry a `401` in a loop.
+
+Every call is recorded in the [audit log](#audit-log), as the person who created the token.
+
+### What a job can't do
+
+- **Delete a procedure.** Unpublish it with `set_procedure_status`, or delete it in the dashboard.
+- **Sign in as a service account,** or with OAuth client credentials. Every token belongs to a person.
+- **Import a configuration bundle.** An admin does that in the dashboard; see [Import a bundle](/en/dashboard/export-import#import-a-bundle). A token created by an admin, with **Configure**, can read the configuration, without credentials, with `export_application_config`.
+
 ## See and revoke connections
 
 **Your connections** lists the tokens and sign-ins you created in this organization, with their **Label**, **Permissions**, **Applications**, **Last used** and **Expires**; the details button on a row shows its type (**Token** or **OAuth**), when it was created, the start of the token and the client. A connection that is not active is marked **Expired**, **Revoked** or **Suspended** (while AI assistants are off for the organization); select **Show revoked and expired** to list them. To disconnect, select **Revoke** on the row. The connection stops working on its next request, and this cannot be undone.
@@ -238,6 +352,9 @@ Look in your user menu (top right), or in the sidebar on the applications list; 
 
 **Can an assistant change our setup without anyone checking?**
 Only within the permissions you gave it, and only after a preview. Turn on **Require approval in Moss** to make every change wait for a person's approval in Moss. Without it, changes that put a procedure live still wait for approval unless an admin made the connection.
+
+**Can a CI pipeline publish our procedures?**
+Yes, through the same MCP server, with a personal access token that has **Configure**. To run with nobody watching, the token must be an admin's and **Require approval in Moss** must be off. See [From a script or CI](#from-a-script-or-ci).
 
 **Can an assistant read our users' conversations?**
 Yes, while **Conversation content** is on (the default). Turn it off to leave out transcripts, raw queries, quotes and feedback comments.
