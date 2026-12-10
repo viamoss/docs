@@ -130,6 +130,8 @@ SDK는 `apiUrl`, `jwt`, `getJwt`, `getBridgeCode`, `applicationId`를 `AgentProv
 |--------|------|---------|---------|------|
 | `logLevel` | `LogLevel` | `LogLevel.INFO` | 콘솔 로그의 양: `LogLevel.DEBUG`, `INFO`, `WARN`, `ERROR`, `SILENT`. 문자열이 아니라 enum을 넘기세요. `LogLevel`이 없는 CDN 스크립트에서는 숫자를 넘깁니다. `1`(debug)부터 `5`(silent)까지입니다 | [고급](/ko/sdk/advanced#디버그-모드) |
 | `debugMode` | `boolean` | `false` | 채팅 안에서 사용자에게 디버그 컨트롤을 보여 줍니다. 개발용으로만 쓰세요 | [고급](/ko/sdk/advanced#디버그-모드) |
+| `debugParts` | `boolean` | `false` | CSS 선택자를 위젯에서 확인합니다. | [위젯 스타일과 다크 모드](/ko/sdk/widget-styling) |
+| `followHostTheme` | `boolean` | workspace는 `false`, 그 외에는 `true` | 페이지가 제공하는 다크 팔레트를 사용합니다. | [위젯 스타일과 다크 모드](/ko/sdk/widget-styling) |
 
 ### 0.17.0에서 제거된 옵션
 

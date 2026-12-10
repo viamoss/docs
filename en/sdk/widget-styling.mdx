@@ -1,0 +1,164 @@
+---
+title: "Widget styling and dark mode"
+description: "Find a part on screen, set a CSS variable and follow a host theme."
+---
+
+The floating and docked widgets follow a dark page that publishes both `--color-background-primary` and `--color-text-primary`. The SDK reads the page’s effective `color-scheme`. Switching back to light restores the configured appearance. Workspace opts in with `followHostTheme: true`. To keep a fixed palette, set `followHostTheme: false` on the SDK config.
+
+![Start screen using the page’s semantic dark palette](/images/widget-style-hooks/host-dark.png)
+
+Set variables on `.moss-host`, `body` or `:root`. Area variables take priority over global variables, followed by the active dark palette and the component’s configured value. An unlayered page `::part()` rule wins over the SDK token rules. Use lengths such as `px` or `rem` for sizes.
+
+```css
+.moss-host {
+  --moss-color-text: var(--color-text-primary);
+  --moss-recommended-articles-divider: none;
+  --moss-input-font-size: 14px;
+  --moss-input-line-height: 22px;
+  --moss-send-button-size: 30px;
+}
+.moss-host::part(recommended-articles-header expanded) {
+  text-decoration: underline;
+}
+```
+
+During development, set `debugParts: true` on the SDK config. Hover over an outlined element to see its current selector at the top-left of the page. A state change updates the selector. Clicks and keyboard focus stay available. The default is `false`.
+
+## Start screen
+
+![Start screen](/images/widget-style-hooks/start.png)
+
+1. **Header** — `header`, `status-dot`, `header-title`, `header-actions`, `header-button`, `new-chat-button`, `header-icon`, `close-button`
+2. **Recent conversations** — `recent-chats`, `recent-chats-title`, `recent-chats-see-all`, `recent-chat`, `recent-chat-meta`
+3. **Suggested questions** — `suggested-queries`, `suggested-query`, `suggested-query-badge`, `suggested-query-icon`, `suggested-query-text`
+4. **Recommended articles** — `recommended-articles`, `recommended-articles-header`, `expanded`, `recommended-articles-chevron`, `recommended-articles-list`, `recommended-article`, `recommended-article-title`, `recommended-article-meta`, `recommended-article-meta-icon`
+
+## Conversation and feedback
+
+![Conversation and feedback](/images/widget-style-hooks/chat.png)
+
+1. **Question** — `user-message`
+2. **Answer** — `assistant-message`
+3. **Feedback** — `feedback-button`
+
+## Input and footer
+
+![Input and footer](/images/widget-style-hooks/composer.png)
+
+1. **Input band** — `input-band`, `composer`, `input-pill`, `input`, `send-button`
+2. **Footer** — `footer`, `footer-link`, `help-center-link`, `footer-link-icon`, `footer-separator`, `ticket-link`
+
+## Steps during an answer
+
+![Steps during an answer](/images/widget-style-hooks/activity.png)
+
+1. **Live steps** — `activity-loader`, `activity-step`, `activity-done`, `activity-step-icon`, `activity-step-text`, `activity-step-result`, `activity-running`
+
+## Completed steps
+
+![Completed steps](/images/widget-style-hooks/summary.png)
+
+1. **Step summary** — `activity-summary`, `activity-summary-toggle`, `expanded`, `activity-summary-icon`, `activity-summary-title`, `activity-summary-count`, `activity-summary-chevron`, `activity-summary-list`, `activity-step`, `activity-done`, `activity-step-icon`, `activity-step-text`, `activity-step-result`
+
+## Active guide
+
+![Active guide](/images/widget-style-hooks/guide.png)
+
+1. **Guide** — `guide-bar`, `guide-step-number`, `guide-step-title`, `guide-expand-button`, `guide-progress`, `guide-progress-current`, `guide-progress-done`, `guide-next-button`, `guide-next-hint`
+2. **Next beside the input** — `next-button`
+
+## Interaction states and precedence
+
+- `::part()` selects the element carrying the name. Use a nested element’s own part or variable for its contents.
+- Buttons expose `:hover` and `:disabled`. The input pill exposes `:focus-within`. A locked input also carries `input-locked`, a selected vote carries `feedback-chosen`, and an open accordion carries `expanded`. Combine state tokens as in `::part(activity-step-icon activity-done)`.
+- CSS controls presentation. Configure recommended content, attachment availability, guide position and language-menu visibility through the SDK. Layout determines the width of `guide-progress`. An active animation can temporarily control the property it animates.
+- The pill composer aligns Send to the last line using the rendered line height and button size. Use the input line-height, padding and button-size variables together.
+
+## Global variables
+
+Global color variables are listed with the parts that use them below. The other global scales map to their appearance keys.
+
+- `--moss-font-family`
+- `--moss-font-size-*` (xs, sm, md, lg)
+- `--moss-line-height-*` (xs, sm, md, lg)
+- `--moss-space-*` (3xs, 2xs, set2, xs, sm, md, lg, xl, 2xl)
+- `--moss-radius-*` (sm, md, lg, xl)
+- `--moss-shadow-*` (sm, md, lg)
+
+## CSS reference by part
+
+Each row groups the CSS properties and variables for a part or state. Use the variable named for the property you want to change.
+
+| Part or state | CSS properties | Area and global variables |
+| --- | --- | --- |
+| `panel` | `background-color`, `color`, `border`, `border-radius`, `box-shadow`, `font-family`, `font-size` | `--moss-panel-bg`, `--moss-color-surface`, `--moss-panel-color`, `--moss-color-text`, `--moss-panel-border`, `--moss-panel-radius`, `--moss-radius-xl`, `--moss-panel-shadow`, `--moss-shadow-md`, `--moss-font-family`, `--moss-font-size-sm` |
+| `docked-panel` | `width`, `border`, `box-shadow`, `background-color` | `--moss-panel-docked-width`, `--moss-panel-docked-border`, `--moss-panel-docked-shadow`, `--moss-shadow-lg`, `--moss-color-surface` |
+| `header` | `padding`, `background-color`, `border-bottom-color`, `color` | `--moss-header-padding`, `--moss-space-sm`, `--moss-header-bg`, `--moss-color-header-bg`, `--moss-color-border`, `--moss-color-text` |
+| `header-title` | `color`, `font-size` | `--moss-header-title-color`, `--moss-color-text`, `--moss-header-title-size`, `--moss-font-size-lg` |
+| `status-dot` | `width`, `height`, `color` | `--moss-status-dot-size`, `--moss-status-dot-color`, `--moss-color-primary` |
+| `header-button` | `color`, `padding` | `--moss-header-button-color`, `--moss-color-text-tertiary`, `--moss-header-button-padding` |
+| `header-button:hover:enabled` | `background-color` | `--moss-header-button-hover-bg` |
+| `header-icon` | `width`, `height`, `stroke-width` | `--moss-header-icon-size`, `--moss-header-icon-stroke-width` |
+| `new-chat-button:disabled` | `opacity` | `--moss-new-chat-button-disabled-opacity` |
+| `language-menu` | `background-color`, `color` | `--moss-language-menu-bg`, `--moss-color-surface`, `--moss-color-text` |
+| `language-menu-item:hover` | `background-color` | `--moss-language-menu-item-hover-bg` |
+| `suggested-queries` | `gap` | `--moss-suggested-queries-gap`, `--moss-space-3xs` |
+| `suggested-query` | `padding-block`, `padding-inline`, `border-radius` | `--moss-suggested-query-padding-y`, `--moss-space-set2`, `--moss-suggested-query-padding-x`, `--moss-space-xs`, `--moss-suggested-query-radius`, `--moss-radius-md` |
+| `suggested-query:hover:enabled` | `background-color` | `--moss-suggested-query-hover-bg`, `--moss-color-primary-lighter` |
+| `suggested-query-badge` | `width`, `height`, `padding`, `background-color`, `color` | `--moss-suggested-query-badge-size`, `--moss-suggested-query-badge-padding`, `--moss-suggested-query-badge-bg`, `--moss-color-primary-lighter`, `--moss-suggested-query-badge-color`, `--moss-color-primary` |
+| `suggested-query-icon` | `width`, `height`, `stroke-width` | `--moss-suggested-query-icon-size`, `--moss-suggested-query-icon-stroke-width` |
+| `suggested-query-text` | `color`, `font-size`, `font-weight`, `letter-spacing` | `--moss-suggested-query-text-color`, `--moss-color-text`, `--moss-suggested-query-text-size`, `--moss-font-size-md`, `--moss-suggested-query-text-weight`, `--moss-suggested-query-text-letter-spacing` |
+| `recent-chats` | `border-color`, `border-radius` | `--moss-recent-chats-border-color`, `--moss-color-border`, `--moss-recent-chats-radius`, `--moss-radius-xl` |
+| `recent-chat` | `color` | `--moss-recent-chat-color`, `--moss-color-text` |
+| `recent-chat-meta` | `color` | `--moss-recent-chat-meta-color`, `--moss-color-text-tertiary` |
+| `recent-chats-title` | `color` | `--moss-color-text` |
+| `recent-chats-see-all` | `color` | `--moss-recent-chats-see-all-color`, `--moss-color-primary` |
+| `recommended-articles` | `border-color`, `border-radius` | `--moss-recommended-articles-border-color`, `--moss-color-border`, `--moss-recommended-articles-radius`, `--moss-radius-xl` |
+| `recommended-articles-header` | `color`, `padding-inline` | `--moss-recommended-articles-header-color`, `--moss-color-text`, `--moss-recommended-articles-padding-x`, `--moss-space-sm` |
+| `recommended-articles-chevron` | `color` | `--moss-color-text-tertiary` |
+| `recommended-articles-list` | `border-top`, `border-top-color`, `gap` | `--moss-recommended-articles-divider`, `--moss-color-border`, `--moss-recommended-articles-gap` |
+| `recommended-article` | `padding-inline`, `padding-block` | `--moss-recommended-articles-padding-x`, `--moss-space-xs`, `--moss-recommended-article-padding-y` |
+| `recommended-article:hover` | `background-color` | `--moss-recommended-article-hover-bg`, `--moss-color-primary-lighter` |
+| `recommended-article-title` | `color`, `font-size` | `--moss-recommended-article-title-color`, `--moss-color-primary`, `--moss-recommended-article-title-size`, `--moss-font-size-md` |
+| `recommended-article-meta` | `color`, `font-size` | `--moss-recommended-article-meta-color`, `--moss-color-text-tertiary`, `--moss-recommended-article-meta-size`, `--moss-font-size-sm` |
+| `user-message` | `background-color`, `color` | `--moss-user-message-bg`, `--moss-color-user-message`, `--moss-user-message-color`, `--moss-color-user-message-text` |
+| `assistant-message` | `background-color`, `color` | `--moss-assistant-message-bg`, `--moss-color-assistant-message`, `--moss-assistant-message-color`, `--moss-color-text` |
+| `user-message` / `assistant-message` | `border-radius`, `padding`, `font-size`, `line-height` | `--moss-message-radius`, `--moss-radius-xl`, `--moss-message-padding`, `--moss-space-set2`, `--moss-message-font-size`, `--moss-font-size-sm`, `--moss-message-line-height`, `--moss-line-height-sm` |
+| `start-guide-button` | `background-color`, `color` | `--moss-start-guide-button-bg`, `--moss-color-action`, `--moss-start-guide-button-color`, `--moss-color-on-primary` |
+| `start-guide-button:hover` | `background-color` | `--moss-start-guide-button-hover-bg`, `--moss-color-action-hover`, `--moss-start-guide-button-bg`, `--moss-color-action` |
+| `feedback-button` | `color` | `--moss-feedback-button-color`, `--moss-color-text-tertiary` |
+| `feedback-button feedback-chosen` | `color` | `--moss-feedback-button-active-color`, `--moss-color-primary` |
+| `feedback-negative feedback-chosen` | `color` | `--moss-feedback-button-negative-color`, `--moss-color-error` |
+| `activity-loader` / `activity-summary` | `background-color`, `border-color`, `border-radius`, `color` | `--moss-activity-bg`, `--moss-color-assistant-message`, `--moss-activity-border-color`, `--moss-color-border`, `--moss-activity-radius`, `--moss-radius-md`, `--moss-activity-color`, `--moss-color-text` |
+| `activity-step-text` / `activity-summary-title` | `color` | `--moss-activity-color`, `--moss-color-text` |
+| `activity-step-result` / `activity-summary-count` | `color` | `--moss-color-text-tertiary` |
+| `activity-step-icon` | `color` | `--moss-activity-step-icon-color` |
+| `composer` | `background-color` | `--moss-composer-bg`, `--moss-color-input-area-bg` |
+| `input-band` | `background-color`, `padding-block`, `padding-inline` | `--moss-input-band-bg`, `--moss-color-input-area-bg`, `--moss-input-band-padding-y`, `--moss-space-xs`, `--moss-input-band-padding-x`, `--moss-space-sm` |
+| `input-pill` | `background-color`, `border-color`, `border-radius`, `padding` | `--moss-input-pill-bg`, `--moss-input-pill-border-color`, `--moss-color-primary-border`, `--moss-input-pill-radius`, `--moss-radius-xl`, `--moss-input-pill-padding` |
+| `input-pill:focus-within` | `border-color` | `--moss-input-pill-focus-border-color`, `--moss-input-pill-border-color`, `--moss-color-primary-border` |
+| `input` | `color`, `font-size`, `line-height`, `padding-block` | `--moss-input-color`, `--moss-color-text-secondary`, `--moss-input-font-size`, `--moss-font-size-sm`, `--moss-input-line-height`, `--moss-line-height-sm`, `--moss-input-padding-y` |
+| `input::placeholder` | `color` | `--moss-input-placeholder-color`, `--moss-color-text-tertiary` |
+| `input-pill input-locked` | `background-color`, `border-color` | `--moss-input-pill-bg`, `--moss-input-pill-locked-border-color` |
+| `input input-locked::placeholder` | `color` | `--moss-input-locked-placeholder-color` |
+| `send-button` | `margin-bottom`, `width`, `height`, `background-color`, `color` | `--moss-send-button-size`, `--moss-send-button-bg`, `--moss-color-primary`, `--moss-send-button-color`, `--moss-color-on-primary` |
+| `send-button input-locked` | `background-color` | `--moss-send-button-locked-bg` |
+| `next-button` | `background-color`, `color` | `--moss-next-button-bg`, `--moss-color-action`, `--moss-next-button-color`, `--moss-color-on-primary` |
+| `next-button:hover:enabled` | `background-color` | `--moss-next-button-hover-bg`, `--moss-color-action-hover`, `--moss-next-button-bg`, `--moss-color-action` |
+| `footer` | `padding-block`, `padding-inline`, `gap`, `background-color`, `border-top-color` | `--moss-footer-padding-y`, `--moss-space-xs`, `--moss-footer-padding-x`, `--moss-footer-gap`, `--moss-footer-bg`, `--moss-color-surface`, `--moss-footer-border-color`, `--moss-color-border` |
+| `footer-link` | `color`, `font-size` | `--moss-footer-link-color`, `--moss-color-text-tertiary`, `--moss-footer-link-size`, `--moss-font-size-sm` |
+| `footer-link:hover` | `color` | `--moss-footer-link-hover-color`, `--moss-footer-link-color`, `--moss-color-text-tertiary` |
+| `footer-separator` | `background-color` | `--moss-footer-separator-color`, `--moss-color-text-tertiary` |
+| `guide-bar` | `background-color`, `padding` | `--moss-guide-bar-bg`, `--moss-color-primary-lighter`, `--moss-guide-bar-padding` |
+| `guide-step-number` | `background-color`, `color` | `--moss-guide-step-number-bg`, `--moss-color-primary-light`, `--moss-guide-step-number-color`, `--moss-color-on-primary` |
+| `guide-step-title` | `color` | `--moss-guide-step-title-color`, `--moss-color-text` |
+| `guide-progress` | `height`, `background-color` | `--moss-guide-progress-height`, `--moss-guide-progress-track`, `--moss-color-surface` |
+| `guide-progress-done` | `background-color` | `--moss-guide-progress-fill`, `--moss-color-primary` |
+| `guide-progress-current` | `background-color` | `--moss-guide-progress-current-fill`, `--moss-color-primary-light` |
+| `guide-next-button` | `background-color`, `color` | `--moss-guide-next-button-bg`, `--moss-color-action`, `--moss-guide-next-button-color`, `--moss-color-on-primary` |
+| `guide-next-button:hover:enabled` | `background-color` | `--moss-guide-next-button-hover-bg`, `--moss-color-action-hover`, `--moss-guide-next-button-bg`, `--moss-color-action` |
+| `guide-exit-confirm` | `background-color`, `color` | `--moss-guide-exit-confirm-bg`, `--moss-color-surface`, `--moss-color-text` |
+| `guide-finished-feedback` | `background-color` | `--moss-guide-finished-feedback-bg`, `--moss-color-assistant-message` |
+| `card` | `background-color`, `border-color`, `border-radius`, `color` | `--moss-card-bg`, `--moss-color-surface`, `--moss-card-border-color`, `--moss-color-border`, `--moss-card-radius`, `--moss-radius-md`, `--moss-card-color`, `--moss-color-text` |
+
+Use `--moss-message-paragraph-gap` for answer paragraph spacing and `--moss-message-link-color` for links.

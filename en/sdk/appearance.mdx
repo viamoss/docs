@@ -119,6 +119,8 @@ A key at the wrong level is ignored, with no error or console warning. For examp
 
 ## Style hooks
 
+For variables, interaction states, input alignment and annotated screens, see [Widget styling and dark mode](/en/sdk/widget-styling).
+
 The chat window renders inside a shadow root that Moss adds to your page, so your page's stylesheets don't apply inside it. The way in is [CSS Shadow Parts](https://developer.mozilla.org/en-US/docs/Web/CSS/::part): from 0.17.1, the widget's elements carry part names, and the element that holds the widget has the class `moss-host`. Restyle them from your own stylesheet:
 
 ```css
@@ -176,7 +178,7 @@ Two components render in your page's own DOM, outside the shadow root, where you
 | `activity-summary-list` | The steps, while open. |
 | `streamed-answer-progress` | The thin line that moves along the bottom edge of an answer while it is written, with `streamActivity`. It draws in its `color`, and `display: none` hides it. |
 | `streamed-answer-preparing` | The line under an answer's text while a guide is prepared, with `streamActivity`: "Preparing your guide", then the number of steps so far, as in "Preparing your guide · 3 steps". The count is a preview: the guide may have a step more or fewer. It draws in its `color`, and `display: none` hides it. |
-| `composer` | The input bar: the input and the buttons beside it. With `chrome.inputBar.backgroundTint` set, the tinted band around it has no name of its own. |
+| `composer` | The input and its controls. The surrounding tinted band carries `input-band`. |
 | `input-pill` | The bordered pill around the input and the send button, when `chrome.inputBar` is set. |
 | `input` | The message box. `::part(input)::placeholder` styles its placeholder. |
 | `send-button` | The send button. |
@@ -208,10 +210,10 @@ The SDK exports the names as `MOSS_PART_NAMES`, and the type of one name as `Mos
 
 - **Names are public API.** A rename keeps the old name beside the new one, on the same element, for at least one minor release, and the [changelog](/en/changelog) says so.
 - **Default values and the elements between parts are not API.** A change to a part's own padding, border or gap gets a "Style hooks" line in the changelog.
-- **The SDK never sets `!important` on a part's own properties.**
+- The development inspector temporarily overrides outlines. Switch it off to review the final appearance.
 - **A part rule overrides the widget's runtime styles too.** A rule that sets a property also fixes it against the widget's own changes to it, such as the hover tint on questions and header buttons, or the pill's focus border. Style `:hover` and `:focus-within` yourself.
-- **Don't restyle geometry the widget measures**: the panel's size and position, which dragging, resizing and stepping aside from a highlight set. With `chrome.inputBar` set (the pill input), if you change the input's `font-size`, also set [`chrome.inputBar.lineHeight`](#input-bar) to a length such as `'20px'`; the send button is aligned from it. Setting `chrome.inputBar` at all switches the widget to the pill input.
-- **Leave the widget's own layout properties alone.** In the pill input, the widget centers the 28 px send button on the input's last line by that size, and sizes the attach and Next buttons from the pill's padding and border, so a new size for `send-button`, or new padding or border widths on `input-pill`, puts them out of line. `position`, `overflow`, `display` and `pointer-events` on `panel`, `header`, `message-list` and `composer` drive dragging the window, scrolling the list and placing the language menu.
+- Dragging and resizing set the panel’s geometry. Use the input variables to change line height and send-button alignment.
+- The panel and list use `position` and `overflow` for dragging and scrolling.
 - **Scope your rules with `.moss-host`.** An unscoped `::part()` rule, such as one written for another component on your page, also matches the widget. Anchor rules on `.moss-host` itself, not on an element of yours around the widget: `installModalDialogEscape()` can move the widget into an open `<dialog>`, out from under your element. See [Native modal dialogs](/en/sdk/advanced#native-modal-dialogs).
 - **`::part()` selects the named element only.** Selectors into it, such as `.moss-host::part(header) span`, match nothing.
 
