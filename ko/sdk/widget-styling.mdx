@@ -162,3 +162,21 @@ description: "화면에서 파트를 찾아 CSS 변수와 상태별 선택자를
 | `card` | `background-color`, `border-color`, `border-radius`, `color` | `--moss-card-bg`, `--moss-color-surface`, `--moss-card-border-color`, `--moss-color-border`, `--moss-card-radius`, `--moss-radius-md`, `--moss-card-color`, `--moss-color-text` |
 
 본문 문단 간격은 `--moss-message-paragraph-gap`, 링크 색은 `--moss-message-link-color`입니다.
+
+## 추가 파트 선택자
+
+| 선택자 | 상태와 관련 설정 |
+| --- | --- |
+| `header-actions` | 헤더 버튼의 배치 영역입니다. 활성화한 버튼이 들어갈 공간을 유지하세요. |
+| `minimize-button`, `close-button` | 두 버튼 모두 `header-button`을 함께 가집니다. 공통 변수와 별도의 hover·focus 규칙을 적용할 수 있습니다. |
+| `message-list` | 대화의 스크롤 영역입니다. overflow를 유지하고 표면과 스크롤바를 꾸미세요. |
+| `expanded` | 열린 추천 글 헤더나 단계 요약에 붙는 상태 이름입니다. 요소 이름과 조합하세요. |
+| `recommended-article-meta-icon`, `footer-link-icon`, `activity-summary-icon`, `activity-summary-chevron` | 기본 SVG에는 색상, 너비, 높이를 적용할 수 있습니다. 직접 제공한 아이콘은 자체 크기를 사용할 수 있습니다. |
+| `activity-step`, `activity-done`, `activity-running`, `activity-waiting`, `activity-failed` | 단계 행과 아이콘에 현재 상태가 함께 붙습니다. 이름을 조합하면 해당 상태에만 스타일이 적용됩니다. |
+| `activity-summary-toggle`, `activity-summary-list` | 열린 토글은 `expanded`와 조합하세요. 목록은 펼쳐진 동안 표시됩니다. |
+| `streamed-answer-progress`, `streamed-answer-preparing` | 답변을 작성하는 동안의 표시입니다. 색상과 간격을 바꾸거나 display를 none으로 두어 숨길 수 있습니다. |
+| `help-center-link`, `ticket-link` | 두 링크에는 `footer-link`도 붙습니다. 주소와 표시 여부는 푸터 설정에서 정합니다. |
+| `guide-expand-button`, `guide-collapse-button`, `guide-exit-button` | 가이드 상태에 따라 나타나는 버튼입니다. hover와 focus 스타일을 적용하고 동작과 위치는 `chrome.guide`에서 정하세요. |
+| `guide-next-hint`, `guide-steps` | 가이드가 힌트와 목록을 표시할 때 글꼴·색상·간격을 바꿀 수 있습니다. |
+| `guide-exit-confirm-text`, `guide-exit-confirm-button`, `guide-exit-cancel-button` | 종료 확인창에 표시됩니다. 버튼은 hover와 focus 규칙을 받습니다. |
+| `attach-button`, `next-button` | 클래식 입력창에서는 버튼 높이가 측정된 알약형 입력 영역을 따라갑니다. 첨부 허용과 가이드 위치는 SDK 설정입니다. |

@@ -162,3 +162,21 @@ Each row groups the CSS properties and variables for a part or state. Use the va
 | `card` | `background-color`, `border-color`, `border-radius`, `color` | `--moss-card-bg`, `--moss-color-surface`, `--moss-card-border-color`, `--moss-color-border`, `--moss-card-radius`, `--moss-radius-md`, `--moss-card-color`, `--moss-color-text` |
 
 Use `--moss-message-paragraph-gap` for answer paragraph spacing and `--moss-message-link-color` for links.
+
+## Additional part selectors
+
+| Selectors | State and configuration |
+| --- | --- |
+| `header-actions` | Layout group; keep space for all enabled actions. |
+| `minimize-button`, `close-button` | Both also carry `header-button`. They take its variables and accept individual hover or focus rules. |
+| `message-list` | Sets the scroll viewport. Restyle the surface and scrollbar while retaining its overflow. |
+| `expanded` | State token on the open article header or step summary. Combine it with the element name. |
+| `recommended-article-meta-icon`, `footer-link-icon`, `activity-summary-icon`, `activity-summary-chevron` | The built-in SVG takes color, width and height. A host-supplied replacement can have its own dimensions. |
+| `activity-step`, `activity-done`, `activity-running`, `activity-waiting`, `activity-failed` | The step row and icon carry the current state. Combine names to style one state as it changes. |
+| `activity-summary-toggle`, `activity-summary-list` | Style the open toggle with `expanded`. Its list exists while expanded. |
+| `streamed-answer-progress`, `streamed-answer-preparing` | These are transient indicators. Set display to none to hide them, or style their color and spacing. |
+| `help-center-link`, `ticket-link` | Each link also carries `footer-link`. The URL and availability come from the footer configuration. |
+| `guide-expand-button`, `guide-collapse-button`, `guide-exit-button` | Buttons depend on guide state and accept hover and focus styles. Guide behavior and placement use `chrome.guide`. |
+| `guide-next-hint`, `guide-steps` | The hint and list are present when the guide exposes them. Adjust font, color and spacing. |
+| `guide-exit-confirm-text`, `guide-exit-confirm-button`, `guide-exit-cancel-button` | These appear in the exit confirmation. Buttons accept hover and focus rules. |
+| `attach-button`, `next-button` | Button height follows the measured pill in the classic composer. Attachment availability and guide position are SDK settings. |
