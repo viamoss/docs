@@ -130,7 +130,7 @@ The chat window renders inside a shadow root that Moss adds to your page, so you
 .moss-host::part(activity-step-icon activity-done) { color: #1b7e76; }
 ```
 
-A `::part()` rule in your page overrides the widget's own style for that property, with no `!important`. Nothing is injected into the widget, so your Content Security Policy doesn't change. Without such rules, nothing changes. On 0.17.0 and earlier, the elements have no part names and page CSS can't style the widget; use `appearance`.
+A `::part()` rule in your page overrides the widget's own style for that property, with no `!important`. On 0.17.0 and earlier, the elements have no part names and page CSS can't style the widget; use `appearance`.
 
 Reach for `appearance` first: a token such as `colors.primary` applies everywhere it is used, and an admin can change the theme and branding keys in the dashboard. A style hook is the tool for what `appearance` has no key for, such as one element's padding, border or gap.
 
