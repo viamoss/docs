@@ -67,6 +67,18 @@ description: "화면에서 파트를 찾아 CSS 변수와 상태별 선택자를
 1. **가이드** — `guide-bar`, `guide-step-number`, `guide-step-title`, `guide-expand-button`, `guide-progress`, `guide-progress-current`, `guide-progress-done`, `guide-next-button`, `guide-next-hint`
 2. **입력창 옆 다음 버튼** — `next-button`
 
+### 펼친 가이드
+
+가이드를 펼치면 전체 단계가 보입니다. 배지와 글 사이의 간격은 `guide-list-row`의 `gap`으로 조절하세요. 숫자나 완료 표시는 `guide-list-badge`, 제목은 `guide-list-title`, 제목 아래 설명은 `guide-list-description`으로 선택합니다. 설명이 있는 단계에만 설명 요소가 표시됩니다.
+
+다음 CSS를 페이지에 추가하면 제목은 그대로 두고 단계 설명에만 기울임꼴을 적용할 수 있습니다.
+
+```css
+.moss-host::part(guide-list-description) { font-style: italic; }
+```
+
+![펼친 가이드에서 각 단계 옆에 숫자 배지가 있고 첫 단계 제목 아래 설명에만 기울임꼴이 적용된 모습](/images/widget-style-hooks/guide-expanded.png)
+
 ## 상태와 우선순위
 
 - `::part()`는 이름을 가진 요소에 적용됩니다. 안쪽 요소는 자체 파트 이름이나 변수를 사용하세요.
@@ -157,7 +169,7 @@ description: "화면에서 파트를 찾아 CSS 변수와 상태별 선택자를
 | `guide-progress-current` | `background-color` | `--moss-guide-progress-current-fill`, `--moss-color-primary-light` |
 | `guide-next-button` | `background-color`, `color` | `--moss-guide-next-button-bg`, `--moss-color-action`, `--moss-guide-next-button-color`, `--moss-color-on-primary` |
 | `guide-next-button:hover:enabled` | `background-color` | `--moss-guide-next-button-hover-bg`, `--moss-color-action-hover`, `--moss-guide-next-button-bg`, `--moss-color-action` |
-| `guide-exit-confirm` | `background-color`, `color` | `--moss-guide-exit-confirm-bg`, `--moss-color-surface`, `--moss-color-text` |
+| `guide-exit-confirm` | `background-color`, `color` | `--moss-guide-exit-confirm-bg`, `--moss-color-text` |
 | `guide-finished-feedback` | `background-color` | `--moss-guide-finished-feedback-bg`, `--moss-color-assistant-message` |
 | `card` | `background-color`, `border-color`, `border-radius`, `color` | `--moss-card-bg`, `--moss-color-surface`, `--moss-card-border-color`, `--moss-color-border`, `--moss-card-radius`, `--moss-radius-md`, `--moss-card-color`, `--moss-color-text` |
 

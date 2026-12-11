@@ -67,6 +67,18 @@ During development, set `debugParts: true` on the SDK config. Hover over an outl
 1. **Guide** — `guide-bar`, `guide-step-number`, `guide-step-title`, `guide-expand-button`, `guide-progress`, `guide-progress-current`, `guide-progress-done`, `guide-next-button`, `guide-next-hint`
 2. **Next beside the input** — `next-button`
 
+### Expanded guide
+
+Expand the guide to see all steps. Use `guide-list-row` to set the gap between a badge and its text. Use `guide-list-badge` for the number or completion check, `guide-list-title` for the title, and `guide-list-description` for the optional text below it.
+
+For example, this page rule italicizes the description while the title keeps its original style.
+
+```css
+.moss-host::part(guide-list-description) { font-style: italic; }
+```
+
+![Expanded guide with a numbered badge beside each step and an italic description below the first title](/images/widget-style-hooks/guide-expanded.png)
+
 ## Interaction states and precedence
 
 - `::part()` selects the element carrying the name. Use a nested element’s own part or variable for its contents.
@@ -157,7 +169,7 @@ Each row groups the CSS properties and variables for a part or state. Use the va
 | `guide-progress-current` | `background-color` | `--moss-guide-progress-current-fill`, `--moss-color-primary-light` |
 | `guide-next-button` | `background-color`, `color` | `--moss-guide-next-button-bg`, `--moss-color-action`, `--moss-guide-next-button-color`, `--moss-color-on-primary` |
 | `guide-next-button:hover:enabled` | `background-color` | `--moss-guide-next-button-hover-bg`, `--moss-color-action-hover`, `--moss-guide-next-button-bg`, `--moss-color-action` |
-| `guide-exit-confirm` | `background-color`, `color` | `--moss-guide-exit-confirm-bg`, `--moss-color-surface`, `--moss-color-text` |
+| `guide-exit-confirm` | `background-color`, `color` | `--moss-guide-exit-confirm-bg`, `--moss-color-text` |
 | `guide-finished-feedback` | `background-color` | `--moss-guide-finished-feedback-bg`, `--moss-color-assistant-message` |
 | `card` | `background-color`, `border-color`, `border-radius`, `color` | `--moss-card-bg`, `--moss-color-surface`, `--moss-card-border-color`, `--moss-color-border`, `--moss-card-radius`, `--moss-radius-md`, `--moss-card-color`, `--moss-color-text` |
 
