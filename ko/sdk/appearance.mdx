@@ -134,6 +134,12 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 
 다음 두 컴포넌트는 섀도 루트 밖, 페이지의 DOM에 직접 렌더링되므로 페이지 CSS가 평소처럼 적용됩니다: `AssistantButton`, `FloatingActionBar`.
 
+| 바꾸려는 부분 | 페이지 스타일시트에 추가할 규칙 |
+| --- | --- |
+| 헤더 안쪽 여백 | `.moss-host::part(header) { padding: 12px 16px; }` |
+| 추천 질문의 글자 굵기 | `.moss-host::part(suggested-query-text) { font-weight: 600; }` |
+| 현재 가이드 단계 제목의 글자색 | `.moss-host::part(guide-step-title) { color: #334155; }` |
+
 ### 파트 이름
 
 | 이름 | 요소 |
