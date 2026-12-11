@@ -134,6 +134,12 @@ Reach for `appearance` first: a token such as `colors.primary` applies everywher
 
 Two components render in your page's own DOM, outside the shadow root, where your CSS applies as usual: `AssistantButton` and `FloatingActionBar`.
 
+| To change | Rule to add to your stylesheet |
+| --- | --- |
+| Space around the header contents | `.moss-host::part(header) { padding: 12px 16px; }` |
+| Weight of the suggested question text | `.moss-host::part(suggested-query-text) { font-weight: 600; }` |
+| Color of the current guide step title | `.moss-host::part(guide-step-title) { color: #334155; }` |
+
 ### Part names
 
 | Name | Element |
