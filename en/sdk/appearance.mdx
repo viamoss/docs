@@ -214,7 +214,7 @@ The label lists every name on the element. Drop a state name, such as `expanded`
 | `related-article-meta` | From 0.17.3. The line under the title, as in "Help center · 3 min read". |
 | `related-article-icon` | From 0.17.3. The document icon before the title. It draws in its `color`. |
 | `start-guide-button` | From 0.17.3. Start guide, in an answer that offers a guide. |
-| `feedback-row` | From 0.17.3. The row of 👍 and 👎 under an answer. It shows while the pointer is on the answer and once the answer is rated; `opacity: 1` keeps it shown. |
+| `feedback-row` | From 0.17.3. The row of 👍 and 👎 under an answer. It shows while the pointer is on the answer and once the answer is rated. To keep it shown and clickable, set `opacity: 1; pointer-events: auto`: off hover the row has `pointer-events: none`, so with `opacity` alone the buttons show but can't be clicked or tapped. |
 | `feedback-button` | From 0.17.3. 👍 and 👎. 👎 also carries `feedback-negative`, and the one the user chose `feedback-chosen`: `::part(feedback-negative feedback-chosen)`. |
 | `card` | From 0.17.3. The frame of a card in the chat: a support ticket draft, or the records a user approves before Moss creates them. |
 | `composer` | The input bar: the input and the buttons beside it. |
@@ -259,7 +259,7 @@ From 0.17.3, `assistant-turn` styles a completed answer together with its relate
 ```css
 .moss-host::part(assistant-turn) { background: #f5f8fb; padding: 12px; border-radius: 16px; }
 .moss-host::part(assistant-message) { background: transparent; padding: 0; }
-.moss-host::part(feedback-row) { opacity: 1; }
+.moss-host::part(feedback-row) { opacity: 1; pointer-events: auto; padding-left: 0; }
 ```
 
 A bubble shown before its answer is complete, such as streamed text, has no `assistant-turn` around it yet.
@@ -882,7 +882,7 @@ From 0.17.0. Beta: may change.
 
 | Key | Type | Default | What it does |
 |-----|------|---------|--------------|
-| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`, or an object, adds a paperclip button where `position` says, and lets users drop files on the input bar |
+| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`, or an object, adds a paperclip button where `position` says, and lets users drop files on the input bar, or on the button when it sits in the footer |
 | `chrome.attachments.position` | `'composer' \| 'input' \| 'footer'` | `'composer'` | From 0.17.3. Where the button sits: in the input bar, left of the input; inside the input pill, before the send button; or first in the footer row, before the links |
 
 ```tsx
@@ -895,8 +895,8 @@ appearance: {
 ```
 
 - `'input'` needs the pill input, `chrome.inputBar`. `'footer'` needs a footer with at least one link.
-- Without them, and for any other value, the button stays in the input bar, and a development build logs a warning. Moss doesn't add a footer just for the button.
-- Wherever it sits, the button opens the same file picker, and is off while the chat is not connected, while Moss answers or while a ticket card holds the input. In the footer it shows only while the input bar does. Files dropped on the input bar attach in every position.
+- Without them, and for any other value, the button stays in the input bar, and a development build logs a warning. Moss doesn't add a footer just for the button. A development build also warns about unknown keys in the `chrome.attachments` object.
+- Wherever it sits, the button opens the same file picker, and is off while the chat is not connected, while Moss answers or while a ticket card holds the input. In the footer it shows only while the input bar does. Files dropped on the input bar attach in every position; in the footer position, files dropped on the button attach the same way.
 - Its style hook is `attach-button`, plus `attach-in-input` or `attach-in-footer` in those positions. Inside the pill it takes the send button's size, which `--moss-send-button-size` sets for both.
 
 Users can attach PDF, PNG and JPEG files, up to 5 per message and 10 MB each. A file is uploaded to your Moss deployment's attachment storage as soon as the user picks or drops it, before the message is sent, and is kept with the session. Removing a file before sending doesn't delete the upload. The model never reads it: only a step the user confirms, whose API action or MCP tool takes a file, receives it. Unset or `false`, there is no attach button and nothing is uploaded.

@@ -214,7 +214,7 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 | `related-article-meta` | 0.17.3부터. 제목 아래의 줄. 예: "Help center · 3 min read" |
 | `related-article-icon` | 0.17.3부터. 제목 앞의 문서 아이콘. `color` 속성의 색으로 그려집니다. |
 | `start-guide-button` | 0.17.3부터. 가이드를 제안하는 답변 안의 **가이드 시작** 버튼 |
-| `feedback-row` | 0.17.3부터. 답변 아래의 좋아요/싫어요 행. 포인터가 답변 위에 있는 동안과 답변을 평가한 뒤에 보입니다. `opacity: 1`로 항상 보이게 할 수 있습니다. |
+| `feedback-row` | 0.17.3부터. 답변 아래의 좋아요/싫어요 행. 포인터가 답변 위에 있는 동안과 답변을 평가한 뒤에 보입니다. 항상 보이고 누를 수 있게 하려면 `opacity: 1; pointer-events: auto`를 설정하세요. 포인터가 답변 밖에 있으면 행에 `pointer-events: none`이 적용되므로, `opacity`만 바꾸면 버튼이 보여도 클릭하거나 탭할 수 없습니다. |
 | `feedback-button` | 0.17.3부터. 좋아요와 싫어요 버튼. 싫어요 버튼에는 `feedback-negative`도 붙고, 사용자가 고른 버튼에는 `feedback-chosen`이 붙습니다: `::part(feedback-negative feedback-chosen)`. |
 | `card` | 0.17.3부터. 채팅 안 카드의 틀: 지원 티켓 초안, 또는 Moss가 만들기 전에 사용자가 승인하는 레코드 목록 |
 | `composer` | 입력창: 입력란과 그 옆의 버튼들 |
@@ -259,7 +259,7 @@ SDK는 이름 목록을 `MOSS_PART_NAMES`로, 이름 하나의 타입을 `MossPa
 ```css
 .moss-host::part(assistant-turn) { background: #f5f8fb; padding: 12px; border-radius: 16px; }
 .moss-host::part(assistant-message) { background: transparent; padding: 0; }
-.moss-host::part(feedback-row) { opacity: 1; }
+.moss-host::part(feedback-row) { opacity: 1; pointer-events: auto; padding-left: 0; }
 ```
 
 답변이 완료되기 전에 보이는 말풍선(예: 작성 중인 답변 글)은 아직 `assistant-turn` 안에 있지 않습니다.
@@ -882,7 +882,7 @@ appearance: {
 
 | 키 | 타입 | 기본값 | 하는 일 |
 |----|------|--------|---------|
-| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`나 객체를 지정하면 `position`이 정한 위치에 클립 버튼을 추가하고, 입력창에 파일을 끌어다 놓을 수 있게 합니다 |
+| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`나 객체를 지정하면 `position`이 정한 위치에 클립 버튼을 추가하고, 입력창이나 푸터에 있는 버튼에 파일을 끌어다 놓을 수 있게 합니다 |
 | `chrome.attachments.position` | `'composer' \| 'input' \| 'footer'` | `'composer'` | 0.17.3부터. 버튼 위치: 입력창의 입력란 왼쪽, 입력란 알약 안의 전송 버튼 앞, 푸터 행의 맨 앞(링크 앞) |
 
 ```tsx
@@ -895,8 +895,8 @@ appearance: {
 ```
 
 - `'input'`에는 알약 입력창(`chrome.inputBar`)이 필요하고, `'footer'`에는 링크가 하나 이상 있는 푸터가 필요합니다.
-- 조건이 맞지 않거나 그 밖의 값을 지정하면 버튼은 입력창에 그대로 있고, 개발 빌드에서 경고를 남깁니다. 버튼만을 위해 푸터를 추가하지는 않습니다.
-- 어느 위치에서든 버튼은 같은 파일 선택 창을 열고, 채팅이 연결되지 않았을 때, Moss가 답하는 동안, 지원 티켓 카드가 입력창을 잠그는 동안에는 비활성화됩니다. 푸터에서는 입력창이 표시될 때만 보입니다. 입력창에 끌어다 놓은 파일은 위치와 관계없이 첨부됩니다.
+- 조건이 맞지 않거나 그 밖의 값을 지정하면 버튼은 입력창에 그대로 있고, 개발 빌드에서 경고를 남깁니다. 버튼만을 위해 푸터를 추가하지는 않습니다. `chrome.attachments` 객체에 알 수 없는 키가 있어도 개발 빌드에서 경고합니다.
+- 어느 위치에서든 버튼은 같은 파일 선택 창을 열고, 채팅이 연결되지 않았을 때, Moss가 답하는 동안, 지원 티켓 카드가 입력창을 잠그는 동안에는 비활성화됩니다. 푸터에서는 입력창이 표시될 때만 보입니다. 입력창에 끌어다 놓은 파일은 위치와 관계없이 첨부되고, `'footer'` 위치에서는 버튼에 끌어다 놓은 파일도 같은 방식으로 첨부됩니다.
 - 스타일 훅은 `attach-button`이며, 해당 위치에서는 `attach-in-input`이나 `attach-in-footer`도 붙습니다. 알약 안에서는 전송 버튼과 같은 크기이며, `--moss-send-button-size`로 두 버튼의 크기를 함께 정합니다.
 
 사용자는 PDF, PNG, JPEG 파일을 메시지당 5개까지, 파일당 10 MB까지 첨부할 수 있습니다. 파일은 사용자가 선택하거나 끌어다 놓는 즉시, 메시지를 보내기 전에 Moss 배포의 첨부 파일 저장소에 업로드되며 세션과 함께 보관됩니다. 보내기 전에 파일을 빼도 업로드된 파일은 삭제되지 않습니다. 모델은 파일을 읽지 않습니다. 사용자가 확인한 단계 중 파일을 받는 API 액션이나 MCP 도구만 파일을 받습니다. 설정하지 않거나 `false`이면 첨부 버튼이 없고 아무것도 업로드되지 않습니다.
