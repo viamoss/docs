@@ -884,7 +884,7 @@ From 0.17.0. Beta: may change.
 
 | Key | Type | Default | What it does |
 |-----|------|---------|--------------|
-| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`, or an object, adds a paperclip button where `position` says, and lets users drop files on the input bar, or on the button when it sits in the footer |
+| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`, or an object, adds a paperclip button where `position` says, and lets users drop files on the input bar, and with `'footer'` on the footer row |
 | `chrome.attachments.position` | `'composer' \| 'input' \| 'footer'` | `'composer'` | From 0.17.3. Where the button sits: in the input bar, left of the input; inside the input pill, before the send button; or first in the footer row, before the links |
 
 ```tsx
@@ -897,8 +897,8 @@ appearance: {
 ```
 
 - `'input'` needs the pill input, `chrome.inputBar`. `'footer'` needs a footer with at least one link.
-- Without them, and for any other value, the button stays in the input bar, and a development build logs a warning. Moss doesn't add a footer just for the button. A development build also warns about unknown keys in the `chrome.attachments` object.
-- Wherever it sits, the button opens the same file picker, and is off while the chat is not connected, while Moss answers or while a ticket card holds the input. In the footer it shows only while the input bar does. Files dropped on the input bar attach in every position; in the footer position, files dropped on the button attach the same way.
+- Without them, and for any other value, the button stays in the input bar, and a development build logs a warning. Moss doesn't add a footer just for the button. Any object turns attachments on, `{ enabled: false }` included, and a development build warns once about keys other than `position`. Set `false` to turn attachments off.
+- Wherever it sits, the button opens the same file picker, and is off while the chat is not connected, while Moss answers or while a ticket card holds the input. In the footer it shows only while the input bar does. Files dropped on the input bar attach in every position. With `'footer'`, files dropped anywhere on the footer row attach the same way, while the button is in it.
 - Its style hook is `attach-button`, plus `attach-in-input` or `attach-in-footer` in those positions. Inside the pill it takes the send button's size, which `--moss-send-button-size` sets for both.
 
 Users can attach PDF, PNG and JPEG files, up to 5 per message and 10 MB each. A file is uploaded to your Moss deployment's attachment storage as soon as the user picks or drops it, before the message is sent, and is kept with the session. Removing a file before sending doesn't delete the upload. The model never reads it: only a step the user confirms, whose API action or MCP tool takes a file, receives it. Unset or `false`, there is no attach button and nothing is uploaded.
