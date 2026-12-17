@@ -46,6 +46,7 @@ SDK는 `apiUrl`, `jwt`, `getJwt`, `getBridgeCode`, `applicationId`를 `AgentProv
 - `appearance`는 색상, 글꼴, 채팅 창의 레이아웃과 위치, 헤더, 푸터, 가이드 컨트롤, 시작 화면, 예외 상태 메시지를 정합니다. [외관](/ko/sdk/appearance)을 참고하세요.
 - `pageKey`는 현재 페이지에 `'billing-settings'` 같은 이름을 붙입니다. 페이지마다 다른 추천 질문을 보여 줄 때 쓰며, 이벤트에도 함께 실립니다. [페이지와 역할에 따른 콘텐츠](/ko/sdk/appearance#페이지와-역할에-따른-콘텐츠)를 참고하세요.
 - `language`는 위젯 언어를 `'en'` 또는 `'ko'`로 고정하고 언어 메뉴를 숨깁니다. 설정하지 않으면 Moss가 언어를 감지합니다. [언어](/ko/sdk/configuration#언어)를 참고하세요.
+- `followHostTheme`(0.17.3부터, 기본값 켜짐)를 켜 두면 `--color-background-primary`와 `--color-text-primary`를 설정한 다크 페이지에서 위젯이 페이지의 색상을 따릅니다. 설정한 색상을 유지하려면 `false`로 설정하세요. [다크 팔레트](/ko/sdk/appearance#다크-팔레트)를 참고하세요.
 
 ## 세션과 가이드 제어하기
 
@@ -80,6 +81,7 @@ SDK는 `apiUrl`, `jwt`, `getJwt`, `getBridgeCode`, `applicationId`를 `AgentProv
 
 - `logLevel`은 SDK가 콘솔에 남기는 로그의 양을 정합니다. 문자열이 아니라 SDK가 내보내는 `LogLevel` enum을 받습니다. CDN 스크립트에서는 enum의 숫자를 넘기세요. `1`(debug)부터 `5`(silent)까지입니다.
 - `debugMode`는 채팅 안에 디버그 컨트롤을 보여 줍니다. 모든 사용자에게 보이므로 프로덕션에서는 절대 켜지 마세요. 이 값은 대시보드에서 가져오지 않습니다.
+- `debugParts`(0.17.3부터)는 CSS 작성용으로, 위젯에서 이름이 붙은 요소에 외곽선을 그리고 포인터 아래 요소의 스타일 훅 선택자를 보여 줍니다. 외곽선은 모든 사용자에게 보이므로 프로덕션에서는 끄세요. [화면에서 파트 찾기](/ko/sdk/appearance#화면에서-파트-찾기)를 참고하세요.
 
 ```tsx
 import { AgentProvider, AssistantButton, LogLevel } from '@viamoss/moss-sdk';
