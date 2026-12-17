@@ -266,6 +266,15 @@ SDK는 이름 목록을 `MOSS_PART_NAMES`로, 이름 하나의 타입을 `MossPa
 
 답변이 완료되기 전에 보이는 말풍선, 즉 작성 중인 답변 글이나 미리 표시된 가이드의 다음 단계는 아직 `assistant-turn` 안에 있지 않습니다. 이 말풍선에는 `assistant-pending`이 붙으므로, 세 번째 규칙으로 카드와 같은 모양을 주면 답변이 완료될 때 화면이 튀지 않습니다. 두 선택자의 우선순위가 같아 뒤에 쓴 규칙이 적용되므로, 이 규칙은 `assistant-message` 규칙 뒤에 두세요.
 
+답변 안에서 좋아요/싫어요 행은 관련 문서 뒤에 표시됩니다. **가이드 시작** 버튼 아래, 관련 문서 위로 옮기려면 답변 전체를 세로 방향 플렉스 박스로 만들고 관련 문서를 맨 뒤로 보내세요.
+
+```css
+.moss-host::part(assistant-turn) { display: flex; flex-direction: column; }
+.moss-host::part(related-articles) { order: 1; }
+```
+
+모든 답변에서 좋아요/싫어요를 **가이드 시작** 버튼과 같은 행에 두는 것은 CSS로 할 수 없습니다. **가이드 시작** 버튼은 말풍선(`assistant-message`) 안에 있고, 좋아요/싫어요 행은 그 밖에 있기 때문입니다.
+
 ### CSS 변수
 
 0.17.3부터 위젯은 페이지의 `--moss-*` CSS 변수를 읽습니다. `.moss-host`나 `:root`에 설정하세요. 위젯을 감싸는 자체 요소에 설정해도 되지만, `installModalDialogEscape()`가 위젯을 다이얼로그 안으로 옮긴 동안에는 적용되지 않습니다. [규칙과 주의할 점](#규칙과-주의할-점)을 참고하세요.

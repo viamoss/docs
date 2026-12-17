@@ -266,6 +266,15 @@ From 0.17.3, `assistant-turn` styles a completed answer together with its relate
 
 A bubble shown before its answer is complete, the answer's text while it streams or a guide's next step shown early, has no `assistant-turn` around it yet. It carries `assistant-pending`, so the third rule gives it the card's look and the answer doesn't jump when it completes. Keep that rule after the plain `assistant-message` rule: the two selectors weigh the same, so the later one wins.
 
+In the turn, the 👍 👎 row comes after the related articles. To put it under Start guide, above the articles, make the turn a column and move the articles to the end:
+
+```css
+.moss-host::part(assistant-turn) { display: flex; flex-direction: column; }
+.moss-host::part(related-articles) { order: 1; }
+```
+
+CSS can't put 👍 👎 on Start guide's own row for every answer: Start guide is inside the bubble (`assistant-message`), and the 👍 👎 row is outside it.
+
 ### CSS variables
 
 From 0.17.3, the widget reads `--moss-*` CSS variables from your page. Set them on `.moss-host` or on `:root`. An element of yours around the widget works too, except while `installModalDialogEscape()` has moved the widget into a dialog; see [Rules and pitfalls](#rules-and-pitfalls).
