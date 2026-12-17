@@ -205,7 +205,8 @@ The label lists every name on the element. Drop a state name, such as `expanded`
 | `streamed-answer-progress` | The thin line that moves along the bottom edge of an answer while it is written, with `streamActivity`. It draws in its `color`, and `display: none` hides it. |
 | `streamed-answer-preparing` | The line under an answer's text while a guide is prepared, with `streamActivity`: "Preparing your guide", then the number of steps so far, as in "Preparing your guide · 3 steps". The count is a preview: the guide may have a step more or fewer. It draws in its `color`, and `display: none` hides it. |
 | `user-message` | From 0.17.3. The user's message bubble. |
-| `assistant-message` | From 0.17.3. Moss's answer bubble, also while the answer is written. |
+| `assistant-message` | From 0.17.3. Moss's answer bubble, also before the answer is complete. |
+| `assistant-pending` | From 0.17.3. A state name: an `assistant-message` shown before its answer is complete, the answer's text while it streams or a guide's next step shown early, as in `::part(assistant-message assistant-pending)`. No `assistant-turn` is around it yet. The completed bubble has `assistant-message` alone. |
 | `assistant-turn` | From 0.17.3. A completed answer with what comes with it: its bubble (`assistant-message`), its related articles and its 👍 👎 row. |
 | `related-articles` | From 0.17.3. The articles an answer cites, under its bubble. Its top border is the line above them. The start screen's articles are `recommended-articles`. |
 | `related-articles-title` | From 0.17.3. "Related articles" over them. |
@@ -257,12 +258,13 @@ The SDK exports the names as `MOSS_PART_NAMES`, and the type of one name as `Mos
 From 0.17.3, `assistant-turn` styles a completed answer together with its related articles and 👍 👎 row. For one card per answer, style the turn and flatten the bubble inside it:
 
 ```css
-.moss-host::part(assistant-turn) { background: #f5f8fb; padding: 12px; border-radius: 16px; }
-.moss-host::part(assistant-message) { background: transparent; padding: 0; }
+.moss-host::part(assistant-turn) { padding: 16px 14px 18px; border-radius: 18px; background-color: #f6f7f9; }
+.moss-host::part(assistant-message) { padding: 0; border-radius: 0; background-color: transparent; }
+.moss-host::part(assistant-message assistant-pending) { padding: 16px 14px 18px; border-radius: 18px; background-color: #f6f7f9; }
 .moss-host::part(feedback-row) { opacity: 1; pointer-events: auto; padding-left: 0; }
 ```
 
-A bubble shown before its answer is complete, such as streamed text, has no `assistant-turn` around it yet.
+A bubble shown before its answer is complete, the answer's text while it streams or a guide's next step shown early, has no `assistant-turn` around it yet. It carries `assistant-pending`, so the third rule gives it the card's look and the answer doesn't jump when it completes. Keep that rule after the plain `assistant-message` rule: the two selectors weigh the same, so the later one wins.
 
 ### CSS variables
 
@@ -379,7 +381,7 @@ Each area variable falls back to the global variable in the last column, then to
 | `--moss-recommended-articles-radius` | `recommended-articles` corner radius | `--moss-radius-xl` |
 | `--moss-recommended-articles-header-color` | `recommended-articles-header` color | `--moss-color-text` |
 | `--moss-recommended-articles-padding-x` | Left and right padding of `recommended-articles-header` and of each `recommended-article` | `--moss-space-sm` for the header, `--moss-space-xs` for the articles |
-| `--moss-recommended-articles-divider` | `recommended-articles-list` top border, the line under the title; `none` removes it | — |
+| `--moss-recommended-articles-divider` | `recommended-articles-list` top border, the line under the title, as a `border` value such as `2px dashed #d8deec`. Width, style and color all apply; as with `border-top`, a value without a color draws in the text color. `none` removes the line. Unset, its color follows `--moss-color-border` and the dark palette. | — |
 | `--moss-recommended-articles-gap` | `recommended-articles-list` gap | — |
 | `--moss-recommended-article-padding-y` | `recommended-article` top and bottom padding | `--moss-space-xs` |
 | `--moss-recommended-article-hover-bg` | `recommended-article` background on hover | `--moss-color-primary-lighter` |
@@ -1028,7 +1030,7 @@ With the npm package, the fallback states saved under **Content > Suggested Cont
 - [CSS variables](#css-variables): global `--moss-*` variables for the theme tokens, and area variables for one part's property
 - A [dark palette](#dark-palette) from your page's colors, and the `AgentProvider` option `followHostTheme`
 - The `AgentProvider` option [`debugParts`](#finding-a-part-on-screen), which shows each element's part name
-- New [part names](#part-names) for the messages and a whole answer, related articles, the 👍 👎 row, cards, the input band, a locked input, the attach button, the language menu, the docked panel, recent chats, the finished guide and the step list's rows, badges and lines
+- New [part names](#part-names) for the messages, an answer before and after it is complete, related articles, the 👍 👎 row, cards, the input band, a locked input, the attach button, the language menu, the docked panel, recent chats, the finished guide and the step list's rows, badges and lines
 - `chrome.attachments.position`
 
 ## What's new in 0.17.1
