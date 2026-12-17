@@ -897,7 +897,7 @@ appearance: {
 - `'input'` needs the pill input, `chrome.inputBar`. `'footer'` needs a footer with at least one link.
 - Without them, and for any other value, the button stays in the input bar, and a development build logs a warning. Moss doesn't add a footer just for the button.
 - Wherever it sits, the button opens the same file picker and is off while Moss answers or a ticket card holds the input. Files dropped on the input bar attach in every position.
-- Its style hook is `attach-button`, plus `attach-in-input` or `attach-in-footer` in those positions.
+- Its style hook is `attach-button`, plus `attach-in-input` or `attach-in-footer` in those positions. Inside the pill it takes the send button's size, which `--moss-send-button-size` sets for both.
 
 Users can attach PDF, PNG and JPEG files, up to 5 per message and 10 MB each. A file is uploaded to your Moss deployment's attachment storage and kept with the session. The model never reads it: only a step the user confirms, whose API action or MCP tool takes a file, receives it. Unset or `false`, there is no attach button and nothing is uploaded.
 
