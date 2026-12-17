@@ -114,7 +114,7 @@ The SDK reads `apiUrl`, `jwt`, `getJwt`, `getBridgeCode` and `applicationId` onc
 |--------|------|---------|---------|------|
 | `appearance` | `'blue' \| 'purple' \| DeepPartial<MossAppearance>` | `'blue'` | Theme preset, or your overrides on top of a preset | [Appearance](/en/sdk/appearance) |
 | `pageKey` | `string` | — | Names the current page, to pick a suggested-content variant. Events carry it too | [Appearance](/en/sdk/appearance) |
-| `followHostTheme` | `boolean` | `true` | From 0.17.3. On a dark page that sets `--color-background-primary` and `--color-text-primary`, the widget takes its colors from the page. `false` keeps your configured colors | [Appearance](/en/sdk/appearance#dark-palette) |
+| `followHostTheme` | `boolean` | `true` | From 0.17.3. On a page whose CSS `color-scheme` is dark and that sets `--color-background-primary` and `--color-text-primary`, the widget takes its colors from the page. `false` keeps your configured colors | [Appearance](/en/sdk/appearance#dark-palette) |
 
 ### Callbacks
 

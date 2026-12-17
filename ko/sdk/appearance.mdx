@@ -207,7 +207,7 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 | `user-message` | 0.17.3부터. 사용자의 메시지 말풍선 |
 | `assistant-message` | 0.17.3부터. Moss의 답변 말풍선. 답변이 작성되는 동안에도 해당합니다. |
 | `assistant-turn` | 0.17.3부터. 완료된 답변과 거기에 딸린 요소 전체: 말풍선(`assistant-message`), 관련 문서, 좋아요/싫어요 행 |
-| `related-articles` | 0.17.3부터. 답변 말풍선 아래, 답변이 인용한 문서 목록. 위쪽 테두리가 그 위의 선입니다. 시작 화면의 글 목록은 `recommended-articles`입니다. |
+| `related-articles` | 0.17.3부터. 답변 말풍선 아래, 답변이 인용한 문서 목록. 위쪽 테두리가 그 위의 선입니다. 시작 화면의 추천 글은 `recommended-articles`입니다. |
 | `related-articles-title` | 0.17.3부터. 그 위의 제목 "Related articles" |
 | `related-article` | 0.17.3부터. 각 문서. `chrome.relatedArticles.variant`에 따라 카드나 행으로 표시됩니다. |
 | `related-article-title` | 0.17.3부터. 문서의 제목 |
@@ -220,14 +220,14 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 | `composer` | 입력창: 입력란과 그 옆의 버튼들 |
 | `input-band` | 0.17.3부터. `chrome.inputBar.backgroundTint`를 설정했을 때 입력창 주위의 색 띠. 0.17.1에서는 이름이 없습니다. |
 | `input-locked` | 0.17.3부터. 상태 이름. 지원 티켓 카드가 입력창을 잠그는 동안 `input`, `input-pill`, `send-button`에 붙습니다. 예: `::part(input-pill input-locked)`. |
-| `attach-button` | 0.17.3부터. `chrome.attachments`를 켰을 때의 첨부 버튼. `chrome.attachments.position`이 `'input'`이나 `'footer'`이면 각각 `attach-in-input`이나 `attach-in-footer`도 붙습니다: `::part(attach-button attach-in-footer)`. [첨부 파일](#첨부-파일-베타)을 참고하세요. |
+| `attach-button` | 0.17.3부터. `chrome.attachments`를 켰을 때의 첨부 버튼. `chrome.attachments.position`이 `'input'`이나 `'footer'`면 각각 `attach-in-input`이나 `attach-in-footer`도 붙습니다: `::part(attach-button attach-in-footer)`. [첨부 파일](#첨부-파일-베타)을 참고하세요. |
 | `input-pill` | `chrome.inputBar`를 설정했을 때 입력란과 전송 버튼을 감싸는 테두리 있는 알약 |
 | `input` | 메시지 입력란. `::part(input)::placeholder`로 플레이스홀더를 꾸밉니다. |
 | `send-button` | 전송 버튼 |
 | `footer` | 푸터 행 |
 | `footer-link` | 각 푸터 링크. 도움말 센터 링크에는 `help-center-link`, 티켓 링크에는 `ticket-link`도 붙습니다. |
 | `footer-link-icon` | 푸터 링크의 기본 아이콘 |
-| `footer-separator` | 두 링크 사이의 점 |
+| `footer-separator` | 두 링크 사이의 점. 0.17.3부터는 첨부 버튼이 푸터에 있을 때 그 뒤의 점도 해당합니다. |
 | `guide-bar` | 가이드가 진행되는 동안 헤더 아래에 보이는 가이드 바: 현재 단계, 진행 상황, 다음 버튼 |
 | `guide-step-number` | 현재 단계의 번호 |
 | `guide-step-title` | 현재 단계의 제목 |
@@ -243,7 +243,7 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 | `guide-list-badge` | 0.17.3부터. 단계 번호, 또는 완료된 단계의 체크 표시 |
 | `guide-list-title` | 0.17.3부터. 단계의 제목 |
 | `guide-list-description` | 0.17.3부터. 단계에 설명이 있을 때의 설명 |
-| `guide-list-connector` | 0.17.3부터. 각 배지에서 다음 배지로 이어지는 선. 선의 상태도 함께 붙습니다: `guide-list-done`(완료된 단계에서 다음 완료 단계나 현재 단계로 이어지는 선), `guide-list-transition`(현재 단계 아래의 그라데이션 선), `guide-list-pending`(아직 진행하지 않은 단계에서 이어지는 선). 예: `::part(guide-list-connector guide-list-pending)`. 상태 이름은 항상 `guide-list-connector`와 함께 쓰세요. `background` 속성으로 그려집니다. 현재 단계 아래의 선에는 애니메이션이 있습니다. [규칙과 주의할 점](#규칙과-주의할-점)을 참고하세요. |
+| `guide-list-connector` | 0.17.3부터. 각 배지에서 다음 배지로 이어지는 선. 선의 상태도 함께 붙습니다: `guide-list-done`(완료된 단계에서 다음 완료 단계나 현재 단계로 이어지는 선), `guide-list-transition`(현재 단계 아래, 또는 다음 단계가 아직 남은 완료 단계 아래의 그라데이션 선), `guide-list-pending`(아직 진행하지 않은 단계에서 이어지는 선). 예: `::part(guide-list-connector guide-list-pending)`. 상태 이름은 항상 `guide-list-connector`와 함께 쓰세요. `background` 속성으로 그려집니다. 현재 단계 아래의 선에는 애니메이션이 있습니다. [규칙과 주의할 점](#규칙과-주의할-점)을 참고하세요. |
 | `guide-collapse-button` | 단계 목록을 닫는 화살표 |
 | `guide-exit-button` | 단계 목록 아래의 가이드 종료 버튼 |
 | `guide-exit-confirm` | 가이드 바 위에 뜨는 "가이드를 종료하시겠습니까?" 확인 |
@@ -254,7 +254,7 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 
 SDK는 이름 목록을 `MOSS_PART_NAMES`로, 이름 하나의 타입을 `MossPartName`으로 내보냅니다.
 
-0.17.3부터는 `assistant-turn`으로 완료된 답변을 관련 문서, 좋아요/싫어요 행과 함께 꾸밀 수 있습니다. 답변마다 카드 하나로 보이게 하려면 답변 전체를 꾸미고 안쪽 말풍선은 평평하게 만드세요.
+0.17.3부터는 `assistant-turn`으로 완료된 답변을 관련 문서, 좋아요/싫어요 행과 함께 꾸밀 수 있습니다. 답변마다 카드 하나로 보이게 하려면 답변 전체를 꾸미고 안쪽 말풍선의 배경과 여백은 없애세요.
 
 ```css
 .moss-host::part(assistant-turn) { background: #f5f8fb; padding: 12px; border-radius: 16px; }
@@ -266,7 +266,7 @@ SDK는 이름 목록을 `MOSS_PART_NAMES`로, 이름 하나의 타입을 `MossPa
 
 ### CSS 변수
 
-0.17.3부터 위젯은 페이지의 `--moss-*` CSS 변수를 읽습니다. `.moss-host`, 그 바깥 요소, `:root` 중 한 곳에 설정하세요.
+0.17.3부터 위젯은 페이지의 `--moss-*` CSS 변수를 읽습니다. `.moss-host`나 `:root`에 설정하세요. 위젯을 감싸는 자체 요소에 설정해도 되지만, `installModalDialogEscape()`가 위젯을 다이얼로그 안으로 옮긴 동안에는 적용되지 않습니다. [규칙과 주의할 점](#규칙과-주의할-점)을 참고하세요.
 
 ```css
 .moss-host {
@@ -285,7 +285,7 @@ SDK는 이름 목록을 `MOSS_PART_NAMES`로, 이름 하나의 타입을 `MossPa
 
 파트의 각 속성에는 영역 변수, 전역 변수, [다크 팔레트](#다크-팔레트), 위젯 자체 값 중 먼저 설정된 값이 적용됩니다. 설정하지 않은 변수는 아무것도 바꾸지 않습니다. `@layer` 밖에 쓴 `::part()` 규칙은 이 모든 값보다 우선합니다.
 
-크기는 `14px`이나 `0.875rem` 같은 길이로 지정하세요. 페이지에서 테마를 바꿀 때 `.moss-host`나 그 바깥 요소의 `class`, `style`, `data-theme`, `data-color-scheme` 속성이 바뀌거나 `<head>`의 스타일시트가 바뀌면, 열려 있는 위젯에도 반영됩니다.
+크기와 줄 높이는 `14px`이나 `0.875rem` 같은 길이로 지정하세요. `1.5`처럼 단위 없는 줄 높이는 일부 요소에만 적용됩니다. 테마를 바꿀 때 `.moss-host`나 `<html>` 같은 상위 요소의 `class`, `style`, `data-theme`, `data-color-scheme` 속성이 바뀌거나, `<head>`의 스타일시트가 바뀌거나, 시스템의 라이트/다크 설정이 바뀌면 열려 있는 위젯에도 반영됩니다.
 
 #### 전역 변수
 
@@ -334,7 +334,7 @@ SDK는 이름 목록을 `MOSS_PART_NAMES`로, 이름 하나의 타입을 `MossPa
 | `--moss-panel-radius` | `panel`의 모서리 반경 | `--moss-radius-xl` |
 | `--moss-panel-shadow` | `panel`의 그림자 | `--moss-shadow-md` |
 | `--moss-panel-docked-width` | `docked-panel`의 너비 | — |
-| `--moss-panel-docked-border` | `docked-panel`의 테두리 | — |
+| `--moss-panel-docked-border` | `docked-panel`의 네 변 테두리. 위젯 자체 테두리는 페이지 쪽 한 변에만 있습니다. | — |
 | `--moss-panel-docked-shadow` | `docked-panel`의 그림자 | `--moss-shadow-lg` |
 | `--moss-header-padding` | `header`의 여백 | `--moss-space-sm` |
 | `--moss-header-bg` | `header`의 배경 | `--moss-color-header-bg` |
@@ -465,7 +465,7 @@ SDK는 이름 목록을 `MOSS_PART_NAMES`로, 이름 하나의 타입을 `MossPa
 | `--moss-footer-link-color` | `footer-link`의 색 | `--moss-color-text-tertiary` |
 | `--moss-footer-link-size` | `footer-link`의 글자 크기 | `--moss-font-size-sm` |
 | `--moss-footer-link-hover-color` | 호버 시 `footer-link`의 색 | `--moss-footer-link-color`, 그다음 `--moss-color-text-tertiary` |
-| `--moss-footer-separator-color` | `footer-separator`의 색 | `--moss-color-text-tertiary` |
+| `--moss-footer-separator-color` | `footer-separator`의 채우기 색. 불투명도 50%로 그려집니다. | `--moss-color-text-tertiary` |
 
 **가이드**
 
@@ -493,15 +493,15 @@ SDK는 이름 목록을 `MOSS_PART_NAMES`로, 이름 하나의 타입을 `MossPa
 0.17.3부터 위젯은 다크 페이지의 색상을 따를 수 있습니다. 다음 조건을 모두 만족할 때 따릅니다.
 
 - `AgentProvider` 옵션 `followHostTheme`이 `false`가 아닙니다. 기본값은 `true`입니다.
-- `.moss-host`에 적용되는 `color-scheme`에 `dark`가 포함되어 있습니다. `light`와 `dark`가 모두 있으면 시스템 설정도 다크 모드여야 합니다.
-- 페이지가 `.moss-host`나 그 바깥 요소에 `--color-background-primary`와 `--color-text-primary`를 모두 설정합니다.
+- `.moss-host`에 적용되는 CSS `color-scheme` 속성에 `dark`가 포함되어 있습니다. 예: `:root { color-scheme: dark; }`. `<meta name="color-scheme">` 태그만으로는 해당되지 않으며, 이때 속성값은 `normal`입니다. `light`와 `dark`가 모두 있으면 시스템 설정도 다크 모드여야 합니다.
+- 페이지가 `.moss-host`나 `:root`에 `--color-background-primary`와 `--color-text-primary`를 모두 설정합니다. `--moss-*` 변수와 마찬가지로, 위젯을 감싸는 자체 요소에 설정한 값은 위젯이 다이얼로그 안으로 옮겨진 동안 적용되지 않습니다.
 
 이때 위젯은 페이지의 다음 변수에서 색상을 읽습니다.
 
 | 페이지 변수 | 위젯 색상 |
 |-------------|-----------|
 | `--color-background-primary` | 패널과 헤더: `colors.modalBackground`, `colors.headerBackground` |
-| `--color-background-secondary` | 메시지 말풍선(`colors.userMessage`, `colors.assistantMessage`)과 헤더 버튼의 호버 배경 |
+| `--color-background-secondary` | 메시지 말풍선(`colors.userMessage`, `colors.assistantMessage`)과 헤더 버튼, 언어 메뉴 항목의 호버 배경 |
 | `--color-background-input` | 입력란의 알약 |
 | `--color-text-primary` | `colors.text.primary`, 사용자 말풍선의 글자(`colors.userMessageText`) |
 | `--color-text-secondary` | `colors.text.secondary` |
@@ -531,7 +531,7 @@ SDK는 이름 목록을 `MOSS_PART_NAMES`로, 이름 하나의 타입을 `MossPa
 - **`::part()` 규칙은 `@layer` 밖에 쓰세요.** 0.17.3부터 위젯은 CSS 변수와 다크 팔레트를 캐스케이드 레이어에서 적용합니다. 레이어 밖의 `::part()` 규칙은 이 값들보다 우선하지만, 페이지 자체 레이어 안의 규칙은 밀릴 수 있습니다.
 - **위젯이 측정하는 크기와 위치는 바꾸지 마세요.** 패널의 크기와 위치는 끌기, 크기 조절, 하이라이트를 피해 비켜서기가 정합니다. `chrome.inputBar`(알약 입력창)를 설정한 상태에서 입력란의 `font-size`를 바꾸면 [`chrome.inputBar.lineHeight`](#입력창)도 `'20px'` 같은 길이로 설정하세요. 전송 버튼은 이 값을 기준으로 맞춰집니다. 0.17.3부터는 `--moss-input-font-size`와 `--moss-input-line-height`(길이)로도 같은 효과를 내며, 정렬이 유지됩니다. `chrome.inputBar`를 설정하기만 해도 위젯은 알약 입력창으로 바뀝니다.
 - **위젯 자체의 레이아웃 속성은 건드리지 마세요.** 알약 입력창에서 위젯은 28px 전송 버튼을 그 크기를 기준으로 입력란의 마지막 줄 가운데에 맞추고, 첨부 버튼과 다음 버튼의 크기를 알약의 여백과 테두리에서 정합니다. 그래서 `send-button`의 크기나 `input-pill`의 여백 또는 테두리 두께를 바꾸면 버튼들이 어긋납니다. 0.17.3부터는 `--moss-send-button-size`와 `--moss-input-padding-y`로 이 크기들을 함께 바꿀 수 있습니다. `panel`, `header`, `message-list`, `composer`의 `position`, `overflow`, `display`, `pointer-events`는 창 끌기, 목록 스크롤, 언어 메뉴 배치에 쓰입니다.
-- **규칙은 `.moss-host`로 범위를 정하세요.** 페이지의 다른 컴포넌트를 위해 쓴 규칙처럼 범위를 정하지 않은 `::part()` 규칙은 위젯에도 적용됩니다. 규칙과 CSS 변수는 위젯을 감싸는 자체 요소가 아니라 `.moss-host`에 설정하세요. 변수는 `:root`에 설정해도 됩니다. `installModalDialogEscape()`가 위젯을 열린 `<dialog>` 안으로 옮기면 위젯이 그 요소 밖으로 나갑니다. [네이티브 모달 다이얼로그](/ko/sdk/advanced#네이티브-모달-다이얼로그)를 참고하세요.
+- **규칙은 `.moss-host`로 범위를 정하세요.** 페이지의 다른 컴포넌트를 위해 쓴 규칙처럼 범위를 정하지 않은 `::part()` 규칙은 위젯에도 적용됩니다. 규칙은 위젯을 감싸는 자체 요소가 아니라 `.moss-host`에 걸고, CSS 변수는 `.moss-host`나 `:root`에 설정하세요. `installModalDialogEscape()`가 위젯을 열린 `<dialog>` 안으로 옮기면 위젯이 그 요소 밖으로 나갑니다. [네이티브 모달 다이얼로그](/ko/sdk/advanced#네이티브-모달-다이얼로그)를 참고하세요.
 - **`::part()`는 이름이 붙은 요소만 선택합니다.** `.moss-host::part(header) span`처럼 그 안을 가리키는 선택자는 아무것도 선택하지 않습니다.
 
 ## 프리셋
@@ -882,7 +882,7 @@ appearance: {
 
 | 키 | 타입 | 기본값 | 하는 일 |
 |----|------|--------|---------|
-| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`나 객체를 지정하면 입력창 옆에 클립 버튼을 추가하고, 입력창에 파일을 끌어다 놓을 수 있게 합니다 |
+| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`나 객체를 지정하면 `position`이 정한 위치에 클립 버튼을 추가하고, 입력창에 파일을 끌어다 놓을 수 있게 합니다 |
 | `chrome.attachments.position` | `'composer' \| 'input' \| 'footer'` | `'composer'` | 0.17.3부터. 버튼 위치: 입력창의 입력란 왼쪽, 입력란 알약 안의 전송 버튼 앞, 푸터 행의 맨 앞(링크 앞) |
 
 ```tsx
@@ -896,10 +896,10 @@ appearance: {
 
 - `'input'`에는 알약 입력창(`chrome.inputBar`)이 필요하고, `'footer'`에는 링크가 하나 이상 있는 푸터가 필요합니다.
 - 조건이 맞지 않거나 그 밖의 값을 지정하면 버튼은 입력창에 그대로 있고, 개발 빌드에서 경고를 남깁니다. 버튼만을 위해 푸터를 추가하지는 않습니다.
-- 어느 위치에서든 버튼은 같은 파일 선택 창을 열고, Moss가 답하는 동안이나 지원 티켓 카드가 입력창을 잠그는 동안에는 비활성화됩니다. 입력창에 끌어다 놓은 파일은 위치와 관계없이 첨부됩니다.
+- 어느 위치에서든 버튼은 같은 파일 선택 창을 열고, 채팅이 연결되지 않았을 때, Moss가 답하는 동안, 지원 티켓 카드가 입력창을 잠그는 동안에는 비활성화됩니다. 푸터에서는 입력창이 표시될 때만 보입니다. 입력창에 끌어다 놓은 파일은 위치와 관계없이 첨부됩니다.
 - 스타일 훅은 `attach-button`이며, 해당 위치에서는 `attach-in-input`이나 `attach-in-footer`도 붙습니다. 알약 안에서는 전송 버튼과 같은 크기이며, `--moss-send-button-size`로 두 버튼의 크기를 함께 정합니다.
 
-사용자는 PDF, PNG, JPEG 파일을 메시지당 5개까지, 파일당 10 MB까지 첨부할 수 있습니다. 파일은 Moss 배포의 첨부 파일 저장소에 업로드되어 세션과 함께 보관됩니다. 모델은 파일을 읽지 않습니다. 사용자가 확인한 단계 중 파일을 받는 API 액션이나 MCP 도구만 파일을 받습니다. 설정하지 않거나 `false`이면 첨부 버튼이 없고 아무것도 업로드되지 않습니다.
+사용자는 PDF, PNG, JPEG 파일을 메시지당 5개까지, 파일당 10 MB까지 첨부할 수 있습니다. 파일은 사용자가 선택하거나 끌어다 놓는 즉시, 메시지를 보내기 전에 Moss 배포의 첨부 파일 저장소에 업로드되며 세션과 함께 보관됩니다. 보내기 전에 파일을 빼도 업로드된 파일은 삭제되지 않습니다. 모델은 파일을 읽지 않습니다. 사용자가 확인한 단계 중 파일을 받는 API 액션이나 MCP 도구만 파일을 받습니다. 설정하지 않거나 `false`이면 첨부 버튼이 없고 아무것도 업로드되지 않습니다.
 
 ## 초기 화면
 
@@ -1064,7 +1064,7 @@ npm 패키지에서는 대시보드의 **콘텐츠 > 추천 콘텐츠**에 저�
 0.17.3부터 `debugParts: true`를 설정하고 요소에 포인터를 올리면 라벨에 선택자가 나옵니다. [화면에서 파트 찾기](#화면에서-파트-찾기)를 참고하세요.
 
 **위젯이 페이지의 다크 모드를 따르게 할 수 있나요?**
-0.17.3부터는 가능합니다. 페이지가 `--color-background-primary`와 `--color-text-primary`를 설정하고 `color-scheme`이 다크이면 따릅니다. [다크 팔레트](#다크-팔레트)를 참고하세요.
+0.17.3부터는 가능합니다. 페이지가 `--color-background-primary`와 `--color-text-primary`를 설정하고 CSS `color-scheme` 속성이 다크이면 따릅니다. [다크 팔레트](#다크-팔레트)를 참고하세요.
 
 **하이라이트된 요소의 빨간 외곽선 색을 바꾸려면 어떻게 하나요?**
 `appearance.colors.highlight`에 16진수 색상을 설정하세요.

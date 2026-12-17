@@ -114,7 +114,7 @@ SDK는 `apiUrl`, `jwt`, `getJwt`, `getBridgeCode`, `applicationId`를 `AgentProv
 |--------|------|---------|---------|------|
 | `appearance` | `'blue' \| 'purple' \| DeepPartial<MossAppearance>` | `'blue'` | 테마 프리셋, 또는 프리셋 위에 덮어쓸 값 | [외관](/ko/sdk/appearance) |
 | `pageKey` | `string` | — | 현재 페이지의 이름. 추천 콘텐츠의 변형을 고르는 데 쓰며, 이벤트에도 함께 실립니다 | [외관](/ko/sdk/appearance) |
-| `followHostTheme` | `boolean` | `true` | 0.17.3부터. `--color-background-primary`와 `--color-text-primary`를 설정한 다크 페이지에서 위젯이 페이지의 색상을 따릅니다. `false`이면 설정한 색상을 유지합니다 | [외관](/ko/sdk/appearance#다크-팔레트) |
+| `followHostTheme` | `boolean` | `true` | 0.17.3부터. CSS `color-scheme`이 다크이고 `--color-background-primary`와 `--color-text-primary`를 설정한 페이지에서 위젯이 페이지의 색상을 따릅니다. `false`이면 설정한 색상을 유지합니다 | [외관](/ko/sdk/appearance#다크-팔레트) |
 
 ### 콜백
 

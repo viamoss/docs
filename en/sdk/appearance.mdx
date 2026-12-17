@@ -227,7 +227,7 @@ The label lists every name on the element. Drop a state name, such as `expanded`
 | `footer` | The footer row. |
 | `footer-link` | Each footer link. Help center also carries `help-center-link`, and Open a ticket `ticket-link`. |
 | `footer-link-icon` | A footer link's built-in icon. |
-| `footer-separator` | The dot between the two links. |
+| `footer-separator` | The dot between the two links. From 0.17.3, also the dot after the attach button when it sits in the footer. |
 | `guide-bar` | The guide bar under the header while a guide runs: the current step, the progress and Next. |
 | `guide-step-number` | The current step's number. |
 | `guide-step-title` | The current step's title. |
@@ -243,7 +243,7 @@ The label lists every name on the element. Drop a state name, such as `expanded`
 | `guide-list-badge` | From 0.17.3. A step's number, or the check on a finished step. |
 | `guide-list-title` | From 0.17.3. A step's title. |
 | `guide-list-description` | From 0.17.3. A step's description, when it has one. |
-| `guide-list-connector` | From 0.17.3. The line from each badge down to the next. It also carries its state: `guide-list-done` (from a finished step to the next finished or current one), `guide-list-transition` (the gradient under the current step) or `guide-list-pending` (from a step still to come), as in `::part(guide-list-connector guide-list-pending)`. Use a state name only together with `guide-list-connector`. It draws with its `background`. The line under the current step pulses; see [Rules and pitfalls](#rules-and-pitfalls). |
+| `guide-list-connector` | From 0.17.3. The line from each badge down to the next. It also carries its state: `guide-list-done` (from a finished step to the next finished or current one), `guide-list-transition` (the gradient under the current step, or under a finished step followed by one still to come) or `guide-list-pending` (from a step still to come), as in `::part(guide-list-connector guide-list-pending)`. Use a state name only together with `guide-list-connector`. It draws with its `background`. The line under the current step pulses; see [Rules and pitfalls](#rules-and-pitfalls). |
 | `guide-collapse-button` | The chevron that closes the step list. |
 | `guide-exit-button` | Exit guide, under the step list. |
 | `guide-exit-confirm` | The "Exit this guide?" confirmation over the bar. |
@@ -266,7 +266,7 @@ A bubble shown before its answer is complete, such as streamed text, has no `ass
 
 ### CSS variables
 
-From 0.17.3, the widget reads `--moss-*` CSS variables from your page. Set them on `.moss-host`, on an element around it, or on `:root`:
+From 0.17.3, the widget reads `--moss-*` CSS variables from your page. Set them on `.moss-host` or on `:root`. An element of yours around the widget works too, except while `installModalDialogEscape()` has moved the widget into a dialog; see [Rules and pitfalls](#rules-and-pitfalls).
 
 ```css
 .moss-host {
@@ -285,7 +285,7 @@ There are two kinds:
 
 For a part's property, the widget uses the first of these that is set: the area variable, the global variable, the [dark palette](#dark-palette), the widget's own value. A variable you don't set changes nothing. A `::part()` rule outside any `@layer` wins over all of them.
 
-Give sizes as lengths, such as `14px` or `0.875rem`. A theme switch on your page updates an open widget when it changes the `class`, `style`, `data-theme` or `data-color-scheme` attribute of `.moss-host` or an element around it, or a stylesheet in `<head>`.
+Give sizes and line heights as lengths, such as `14px` or `0.875rem`: a unitless line height such as `1.5` doesn't reach every element. A theme switch updates an open widget when it changes the `class`, `style`, `data-theme` or `data-color-scheme` attribute of `.moss-host` or an element above it, such as `<html>`, or a stylesheet in `<head>`, and when the system's light or dark setting changes.
 
 #### Global variables
 
@@ -334,7 +334,7 @@ Each area variable falls back to the global variable in the last column, then to
 | `--moss-panel-radius` | `panel` corner radius | `--moss-radius-xl` |
 | `--moss-panel-shadow` | `panel` shadow | `--moss-shadow-md` |
 | `--moss-panel-docked-width` | `docked-panel` width | — |
-| `--moss-panel-docked-border` | `docked-panel` border | — |
+| `--moss-panel-docked-border` | `docked-panel` border, on all four sides. The widget's own border is only on the side facing the page. | — |
 | `--moss-panel-docked-shadow` | `docked-panel` shadow | `--moss-shadow-lg` |
 | `--moss-header-padding` | `header` padding | `--moss-space-sm` |
 | `--moss-header-bg` | `header` background | `--moss-color-header-bg` |
@@ -465,7 +465,7 @@ Each area variable falls back to the global variable in the last column, then to
 | `--moss-footer-link-color` | `footer-link` color | `--moss-color-text-tertiary` |
 | `--moss-footer-link-size` | `footer-link` font size | `--moss-font-size-sm` |
 | `--moss-footer-link-hover-color` | `footer-link` color on hover | `--moss-footer-link-color`, then `--moss-color-text-tertiary` |
-| `--moss-footer-separator-color` | `footer-separator` color | `--moss-color-text-tertiary` |
+| `--moss-footer-separator-color` | `footer-separator` fill, drawn at half opacity | `--moss-color-text-tertiary` |
 
 **Guide**
 
@@ -493,15 +493,15 @@ Each area variable falls back to the global variable in the last column, then to
 From 0.17.3, the widget can take its colors from a dark page. It does when all of these hold:
 
 - the `AgentProvider` option `followHostTheme` isn't `false`. It is `true` by default.
-- The `color-scheme` that applies at `.moss-host` includes `dark`. With both `light` and `dark`, the system setting must be dark as well.
-- Your page sets both `--color-background-primary` and `--color-text-primary`, on `.moss-host` or an element around it.
+- The CSS `color-scheme` property that applies at `.moss-host` includes `dark`, as with `:root { color-scheme: dark; }`. A `<meta name="color-scheme">` tag alone doesn't count: it leaves the property `normal`. With both `light` and `dark`, the system setting must be dark as well.
+- Your page sets both `--color-background-primary` and `--color-text-primary`, on `.moss-host` or `:root`. As with the `--moss-*` variables, an element of yours around the widget stops counting while the widget is moved into a dialog.
 
 The widget then reads these colors from your page:
 
 | Your page's variable | Widget colors |
 |----------------------|---------------|
 | `--color-background-primary` | The panel and header: `colors.modalBackground`, `colors.headerBackground` |
-| `--color-background-secondary` | The message bubbles, `colors.userMessage` and `colors.assistantMessage`, and the hover background of header buttons |
+| `--color-background-secondary` | The message bubbles, `colors.userMessage` and `colors.assistantMessage`, and the hover background of header buttons and language menu items |
 | `--color-background-input` | The input pill |
 | `--color-text-primary` | `colors.text.primary`, and text in the user's bubbles (`colors.userMessageText`) |
 | `--color-text-secondary` | `colors.text.secondary` |
@@ -531,7 +531,7 @@ The widget then reads these colors from your page:
 - **Write your `::part()` rules outside `@layer`.** From 0.17.3, the widget applies CSS variables and the dark palette from a cascade layer. A `::part()` rule outside any layer wins over them; a rule inside one of your own layers can lose to them.
 - **Don't restyle geometry the widget measures**: the panel's size and position, which dragging, resizing and stepping aside from a highlight set. With `chrome.inputBar` set (the pill input), if you change the input's `font-size`, also set [`chrome.inputBar.lineHeight`](#input-bar) to a length such as `'20px'`; the send button is aligned from it. From 0.17.3, `--moss-input-font-size` and `--moss-input-line-height` (a length) do the same and keep the alignment. Setting `chrome.inputBar` at all switches the widget to the pill input.
 - **Leave the widget's own layout properties alone.** In the pill input, the widget centers the 28 px send button on the input's last line by that size, and sizes the attach and Next buttons from the pill's padding and border, so a new size for `send-button`, or new padding or border widths on `input-pill`, puts them out of line. From 0.17.3, `--moss-send-button-size` and `--moss-input-padding-y` change these sizes together. `position`, `overflow`, `display` and `pointer-events` on `panel`, `header`, `message-list` and `composer` drive dragging the window, scrolling the list and placing the language menu.
-- **Scope your rules with `.moss-host`.** An unscoped `::part()` rule, such as one written for another component on your page, also matches the widget. Anchor rules and CSS variables on `.moss-host` itself, or variables on `:root`, not on an element of yours around the widget: `installModalDialogEscape()` can move the widget into an open `<dialog>`, out from under your element. See [Native modal dialogs](/en/sdk/advanced#native-modal-dialogs).
+- **Scope your rules with `.moss-host`.** An unscoped `::part()` rule, such as one written for another component on your page, also matches the widget. Anchor rules on `.moss-host` itself, and set CSS variables on `.moss-host` or `:root`, not on an element of yours around the widget: `installModalDialogEscape()` can move the widget into an open `<dialog>`, out from under your element. See [Native modal dialogs](/en/sdk/advanced#native-modal-dialogs).
 - **`::part()` selects the named element only.** Selectors into it, such as `.moss-host::part(header) span`, match nothing.
 
 ## Presets
@@ -882,7 +882,7 @@ From 0.17.0. Beta: may change.
 
 | Key | Type | Default | What it does |
 |-----|------|---------|--------------|
-| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`, or an object, adds a paperclip button beside the input, and lets users drop files on the input |
+| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`, or an object, adds a paperclip button where `position` says, and lets users drop files on the input bar |
 | `chrome.attachments.position` | `'composer' \| 'input' \| 'footer'` | `'composer'` | From 0.17.3. Where the button sits: in the input bar, left of the input; inside the input pill, before the send button; or first in the footer row, before the links |
 
 ```tsx
@@ -896,10 +896,10 @@ appearance: {
 
 - `'input'` needs the pill input, `chrome.inputBar`. `'footer'` needs a footer with at least one link.
 - Without them, and for any other value, the button stays in the input bar, and a development build logs a warning. Moss doesn't add a footer just for the button.
-- Wherever it sits, the button opens the same file picker and is off while Moss answers or a ticket card holds the input. Files dropped on the input bar attach in every position.
+- Wherever it sits, the button opens the same file picker, and is off while the chat is not connected, while Moss answers or while a ticket card holds the input. In the footer it shows only while the input bar does. Files dropped on the input bar attach in every position.
 - Its style hook is `attach-button`, plus `attach-in-input` or `attach-in-footer` in those positions. Inside the pill it takes the send button's size, which `--moss-send-button-size` sets for both.
 
-Users can attach PDF, PNG and JPEG files, up to 5 per message and 10 MB each. A file is uploaded to your Moss deployment's attachment storage and kept with the session. The model never reads it: only a step the user confirms, whose API action or MCP tool takes a file, receives it. Unset or `false`, there is no attach button and nothing is uploaded.
+Users can attach PDF, PNG and JPEG files, up to 5 per message and 10 MB each. A file is uploaded to your Moss deployment's attachment storage as soon as the user picks or drops it, before the message is sent, and is kept with the session. Removing a file before sending doesn't delete the upload. The model never reads it: only a step the user confirms, whose API action or MCP tool takes a file, receives it. Unset or `false`, there is no attach button and nothing is uploaded.
 
 ## Zero state
 
@@ -1064,7 +1064,7 @@ From 0.17.1, yes, through style hooks: `.moss-host::part(<name>)` rules in your 
 From 0.17.3, set `debugParts: true` and point at the element: a label shows its selector. See [Finding a part on screen](#finding-a-part-on-screen).
 
 **Can the widget follow our dark mode?**
-From 0.17.3, yes, when your page sets `--color-background-primary` and `--color-text-primary` and its `color-scheme` is dark. See [Dark palette](#dark-palette).
+From 0.17.3, yes, when your page sets `--color-background-primary` and `--color-text-primary` and its CSS `color-scheme` property is dark. See [Dark palette](#dark-palette).
 
 **How do I change the red outline on highlighted elements?**
 Set `appearance.colors.highlight` to a hex color.
