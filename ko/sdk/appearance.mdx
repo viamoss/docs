@@ -1,6 +1,6 @@
 ---
 title: "외관"
-description: "Moss 위젯의 테마 설정: 프리셋, 토큰, 채팅 창, 헤더와 푸터, 시작 화면, 예외 상태, 페이지 CSS를 위한 스타일 훅, 그리고 대시보드 값과 앱 코드 값이 합쳐지는 방식"
+description: "Moss 위젯의 테마 설정: 프리셋, 토큰, 채팅 창, 헤더와 푸터, 시작 화면, 예외 상태, 페이지 CSS를 위한 스타일 훅과 CSS 변수, 페이지를 따르는 다크 팔레트, 그리고 대시보드 값과 앱 코드 값이 합쳐지는 방식"
 icon: "palette"
 ---
 
@@ -88,6 +88,8 @@ SDK는 `mergeAppearance(base, overrides)`도 내보냅니다. 갖고 있는 완�
 
 대시보드에서 비워 둔 필드는 앱 코드의 값이나 프리셋 값을 그대로 둡니다. 대시보드에 필드가 있는 키를 앱 코드에서 정하려면 그 필드를 비우세요.
 
+0.17.3부터는 페이지의 전역 CSS 변수(예: `--moss-color-primary`)와 [다크 팔레트](#다크-팔레트)가 이 모든 값 다음에 적용되므로, 앱 코드의 `appearance`와 대시보드보다 우선합니다. [CSS 변수](#css-변수)를 참고하세요.
+
 초기 화면은 **콘텐츠 > 추천 콘텐츠**에 있습니다. 대시보드 쪽 설명은 [추천 콘텐츠](/ko/dashboard/suggested-content)를 참고하세요.
 
 ### 대시보드 값이 전달되는 시점
@@ -116,6 +118,7 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 3. **대시보드를 확인하세요.** 위에 나온 테마와 브랜딩 키는 대시보드에 저장된 값이 앱 코드보다 우선합니다.
 4. **함께 필요한 키를 확인하세요.** `chrome.title`에는 `chrome.header`가 필요하고, `streamActivity` 옵션에는 `chrome.loader: 'steps'`가 필요합니다. `chrome.guide.minimize`는 도킹 레이아웃에서는 효과가 없습니다.
 5. **저장된 위치를 확인하세요.** Moss는 채팅 창의 위치와 크기를 브라우저 탭별로 저장하므로, 바꾼 `modal.defaultPosition`이나 `modal.defaultSize`는 새 탭에서, 또는 기존 헤더의 **윈도우 위치 재설정**을 누른 뒤에 반영됩니다. [사용자가 할 수 있는 동작](#사용자가-할-수-있는-동작)을 참고하세요.
+6. **페이지 CSS를 확인하세요.** 0.17.3부터는 페이지에 설정한 전역 `--moss-*` 변수와, 다크 페이지에서 적용되는 다크 팔레트가 `appearance`와 대시보드보다 우선합니다. [CSS 변수](#css-변수)와 [다크 팔레트](#다크-팔레트)를 참고하세요.
 
 ## 스타일 훅
 
@@ -132,6 +135,8 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 
 먼저 `appearance`를 쓰세요. `colors.primary` 같은 토큰은 그 값을 쓰는 모든 곳에 적용되고, 테마와 브랜딩 키는 관리자가 대시보드에서 바꿀 수 있습니다. 스타일 훅은 한 요소의 여백, 테두리, 간격처럼 `appearance`에 키가 없는 것을 바꿀 때 씁니다.
 
+0.17.3부터는 [CSS 변수](#css-변수)로 요소마다 규칙을 쓰지 않고도 페이지 스타일시트에서 위젯의 색상, 크기, 간격을 정할 수 있고, [`debugParts`](#화면에서-파트-찾기)로 각 요소의 파트 이름을 화면에서 확인할 수 있습니다.
+
 다음 두 컴포넌트는 섀도 루트 밖, 페이지의 DOM에 직접 렌더링되므로 페이지 CSS가 평소처럼 적용됩니다: `AssistantButton`, `FloatingActionBar`.
 
 | 바꾸려는 부분 | 페이지 스타일시트에 추가할 규칙 |
@@ -140,11 +145,26 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 | 추천 질문의 글자 굵기 | `.moss-host::part(suggested-query-text) { font-weight: 600; }` |
 | 현재 가이드 단계 제목의 글자색 | `.moss-host::part(guide-step-title) { color: #334155; }` |
 
+### 화면에서 파트 찾기
+
+0.17.3부터는 CSS를 작성하는 동안 `AgentProvider` 옵션 `debugParts: true`를 설정하고 채팅을 여세요.
+
+- 이름이 붙은 모든 요소에 점선 외곽선이 그려집니다. 포인터 아래의 요소에는 실선 외곽선이 그려집니다.
+- 페이지 왼쪽 위의 라벨에 포인터 아래 요소의 선택자가 상태 이름과 함께 표시됩니다. 예: `.moss-host::part(recommended-articles-header expanded)`. 상태가 바뀌면 라벨도 바뀝니다.
+- 위젯은 그대로 동작합니다. 클릭과 키보드 입력이 그대로 전달되고, 외곽선 때문에 요소 크기가 바뀌지 않으며, 키보드 포커스가 있는 요소는 포커스 링을 유지합니다.
+
+라벨에는 요소에 붙은 이름이 모두 나옵니다. `expanded` 같은 상태 이름을 빼면 모든 상태의 요소에 적용됩니다.
+
+`debugParts`의 기본값은 `false`이며 `debugMode`와 별개로 동작합니다. 외곽선은 채팅을 여는 모든 사용자에게 보이므로 프로덕션에서는 끄세요. 최종 스타일을 확인할 때도 끄세요. 외곽선에 `!important`가 붙어 있어 파트에 설정한 `outline`을 가립니다.
+
 ### 파트 이름
 
 | 이름 | 요소 |
 |------|------|
 | `panel` | 채팅 패널 |
+| `docked-panel` | 0.17.3부터. 도킹 패널(`layout.mode: 'docked'`)의 전체 높이 틀. `panel`이 그 안에 있습니다. |
+| `language-menu` | 0.17.3부터. 기존 헤더의 지구본 버튼으로 여는 언어 메뉴 |
+| `language-menu-item` | 0.17.3부터. 그 메뉴의 각 언어 |
 | `header` | 헤더 행 |
 | `header-title` | 제목 |
 | `status-dot` | 제목 앞의 점. `color` 속성의 색으로 채워집니다. |
@@ -159,6 +179,8 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 | `suggested-query-text` | 질문의 문구 |
 | `recent-chats` | 최근 대화 상자 |
 | `recent-chat` | 각 이전 대화. 최근 대화 상자와 모두 보기 목록에 모두 해당합니다. |
+| `recent-chat-meta` | 0.17.3부터. 이전 대화 제목 옆의 줄. 마지막으로 활동한 시점이 표시되며, 가이드를 진행한 대화에는 앞에 "가이드 ·"가 붙습니다. |
+| `recent-chats-title` | 0.17.3부터. 최근 대화 상자의 제목 |
 | `recent-chats-see-all` | 모두 보기 |
 | `recommended-articles` | 추천 글 상자 |
 | `recommended-articles-header` | 상자의 토글 행. 목록이 열려 있는 동안 `expanded`도 붙습니다: `::part(recommended-articles-header expanded)`. `expanded`는 항상 요소 이름과 함께 쓰세요. 이후 릴리스에서 다른 요소에도 붙을 수 있습니다. |
@@ -182,14 +204,31 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 | `activity-summary-list` | 열려 있는 동안의 단계 목록 |
 | `streamed-answer-progress` | `streamActivity`에서 답변이 작성되는 동안 답변 아래쪽 가장자리를 따라 움직이는 가는 선. `color` 속성의 색으로 그려지고, `display: none`으로 숨길 수 있습니다. |
 | `streamed-answer-preparing` | `streamActivity`에서 가이드를 준비하는 동안 답변 글 아래에 표시되는 줄. "가이드 준비 중"에 이어 지금까지 준비된 단계 수를 "가이드 준비 중 · 단계 3개"처럼 보여 줍니다. 단계 수는 미리 보기이므로 완성된 가이드와 하나 정도 다를 수 있습니다. `color` 속성의 색으로 그려지고, `display: none`으로 숨길 수 있습니다. |
-| `composer` | 입력창: 입력란과 그 옆의 버튼들. `chrome.inputBar.backgroundTint`를 설정했을 때 그 주위의 색 띠에는 따로 이름이 없습니다. |
+| `user-message` | 0.17.3부터. 사용자의 메시지 말풍선 |
+| `assistant-message` | 0.17.3부터. Moss의 답변 말풍선. 답변이 완료되기 전에도 해당합니다. |
+| `assistant-pending` | 0.17.3부터. 상태 이름. 답변이 완료되기 전에 보이는 `assistant-message`, 즉 작성 중인 답변 글이나 미리 표시된 가이드의 다음 단계에 붙습니다. 예: `::part(assistant-message assistant-pending)`. 아직 `assistant-turn` 안에 있지 않습니다. 완료된 말풍선에는 `assistant-message`만 붙습니다. |
+| `assistant-turn` | 0.17.3부터. 완료된 답변과 거기에 딸린 요소 전체: 말풍선(`assistant-message`), 관련 문서, 좋아요/싫어요 행 |
+| `related-articles` | 0.17.3부터. 답변 말풍선 아래, 답변이 인용한 문서 목록. 위쪽 테두리가 그 위의 선입니다. 시작 화면의 추천 글은 `recommended-articles`입니다. |
+| `related-articles-title` | 0.17.3부터. 그 위의 제목 "Related articles" |
+| `related-article` | 0.17.3부터. 각 문서. `chrome.relatedArticles.variant`에 따라 카드나 행으로 표시됩니다. |
+| `related-article-title` | 0.17.3부터. 문서의 제목 |
+| `related-article-meta` | 0.17.3부터. 제목 아래의 줄. 예: "Help center · 3 min read" |
+| `related-article-icon` | 0.17.3부터. 제목 앞의 문서 아이콘. `color` 속성의 색으로 그려집니다. |
+| `start-guide-button` | 0.17.3부터. 가이드를 제안하는 답변 안의 **가이드 시작** 버튼 |
+| `feedback-row` | 0.17.3부터. 답변 아래의 좋아요/싫어요 행. 포인터가 답변 위에 있는 동안과 답변을 평가한 뒤에 보입니다. 항상 보이고 누를 수 있게 하려면 `opacity: 1; pointer-events: auto`를 설정하세요. 포인터가 답변 밖에 있으면 행에 `pointer-events: none`이 적용되므로, `opacity`만 바꾸면 버튼이 보여도 클릭하거나 탭할 수 없습니다. |
+| `feedback-button` | 0.17.3부터. 좋아요와 싫어요 버튼. 싫어요 버튼에는 `feedback-negative`도 붙고, 사용자가 고른 버튼에는 `feedback-chosen`이 붙습니다: `::part(feedback-negative feedback-chosen)`. |
+| `card` | 0.17.3부터. 채팅 안 카드의 틀: 지원 티켓 초안, 또는 Moss가 만들기 전에 사용자가 승인하는 레코드 목록 |
+| `composer` | 입력창: 입력란과 그 옆의 버튼들 |
+| `input-band` | 0.17.3부터. `chrome.inputBar.backgroundTint`를 설정했을 때 입력창 주위의 색 띠. 0.17.1에서는 이름이 없습니다. |
+| `input-locked` | 0.17.3부터. 상태 이름. 지원 티켓 카드가 입력창을 잠그는 동안 `input`, `input-pill`, `send-button`에 붙습니다. 예: `::part(input-pill input-locked)`. |
+| `attach-button` | 0.17.3부터. `chrome.attachments`를 켰을 때의 첨부 버튼. `chrome.attachments.position`이 `'input'`이나 `'footer'`면 각각 `attach-in-input`이나 `attach-in-footer`도 붙습니다: `::part(attach-button attach-in-footer)`. [첨부 파일](#첨부-파일-베타)을 참고하세요. |
 | `input-pill` | `chrome.inputBar`를 설정했을 때 입력란과 전송 버튼을 감싸는 테두리 있는 알약 |
 | `input` | 메시지 입력란. `::part(input)::placeholder`로 플레이스홀더를 꾸밉니다. |
 | `send-button` | 전송 버튼 |
 | `footer` | 푸터 행 |
 | `footer-link` | 각 푸터 링크. 도움말 센터 링크에는 `help-center-link`, 티켓 링크에는 `ticket-link`도 붙습니다. |
 | `footer-link-icon` | 푸터 링크의 기본 아이콘 |
-| `footer-separator` | 두 링크 사이의 점 |
+| `footer-separator` | 두 링크 사이의 점. 0.17.3부터는 첨부 버튼이 푸터에 있을 때 그 뒤의 점도 해당합니다. |
 | `guide-bar` | 가이드가 진행되는 동안 헤더 아래에 보이는 가이드 바: 현재 단계, 진행 상황, 다음 버튼 |
 | `guide-step-number` | 현재 단계의 번호 |
 | `guide-step-title` | 현재 단계의 제목 |
@@ -199,7 +238,13 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 | `guide-progress-done` | 그 위에 겹치는, 완료된 단계 아래의 진한 채움. 너비가 진행 정도입니다. |
 | `guide-next-button` | 가이드 바의 다음 버튼 |
 | `guide-next-hint` | 다음 버튼이 가이드 바에 있을 때, 클릭할 대상이 없는 단계에서 가이드 바에 보이는 "이 단계를 마쳤으면 다음을 눌러 계속하세요." |
+| `guide-finished-feedback` | 0.17.3부터. 가이드가 끝나면 보이는 상자. 좋아요, 싫어요, **완료** 버튼이 있습니다. |
 | `guide-steps` | 가이드 바 대신 열리는 단계 목록. `display`, `opacity`, `visibility`, `pointer-events`로 열리고 닫히므로 이 속성들은 건드리지 마세요. |
+| `guide-list-row` | 0.17.3부터. 단계 목록의 각 단계. `gap`이 배지와 글 사이의 간격입니다. |
+| `guide-list-badge` | 0.17.3부터. 단계 번호, 또는 완료된 단계의 체크 표시 |
+| `guide-list-title` | 0.17.3부터. 단계의 제목 |
+| `guide-list-description` | 0.17.3부터. 단계에 설명이 있을 때의 설명 |
+| `guide-list-connector` | 0.17.3부터. 각 배지에서 다음 배지로 이어지는 선. 선의 상태도 함께 붙습니다: `guide-list-done`(완료된 단계에서 다음 완료 단계나 현재 단계로 이어지는 선), `guide-list-transition`(현재 단계 아래, 또는 다음 단계가 아직 남은 완료 단계 아래의 그라데이션 선), `guide-list-pending`(아직 진행하지 않은 단계에서 이어지는 선). 예: `::part(guide-list-connector guide-list-pending)`. 상태 이름은 항상 `guide-list-connector`와 함께 쓰세요. `background` 속성으로 그려집니다. 현재 단계 아래의 선에는 애니메이션이 있습니다. [규칙과 주의할 점](#규칙과-주의할-점)을 참고하세요. |
 | `guide-collapse-button` | 단계 목록을 닫는 화살표 |
 | `guide-exit-button` | 단계 목록 아래의 가이드 종료 버튼 |
 | `guide-exit-confirm` | 가이드 바 위에 뜨는 "가이드를 종료하시겠습니까?" 확인 |
@@ -210,15 +255,294 @@ CDN 스크립트에서 `window.mossSettings`는 얕게 병합됩니다. 여기�
 
 SDK는 이름 목록을 `MOSS_PART_NAMES`로, 이름 하나의 타입을 `MossPartName`으로 내보냅니다.
 
+0.17.3부터는 `assistant-turn`으로 완료된 답변을 관련 문서, 좋아요/싫어요 행과 함께 꾸밀 수 있습니다. 답변마다 카드 하나로 보이게 하려면 답변 전체를 꾸미고 안쪽 말풍선의 배경과 여백은 없애세요.
+
+```css
+.moss-host::part(assistant-turn) { padding: 16px 14px 18px; border-radius: 18px; background-color: #f6f7f9; }
+.moss-host::part(assistant-message) { padding: 0; border-radius: 0; background-color: transparent; }
+.moss-host::part(assistant-message assistant-pending) { padding: 16px 14px 18px; border-radius: 18px; background-color: #f6f7f9; }
+.moss-host::part(feedback-row) { opacity: 1; pointer-events: auto; padding-left: 0; }
+```
+
+답변이 완료되기 전에 보이는 말풍선, 즉 작성 중인 답변 글이나 미리 표시된 가이드의 다음 단계는 아직 `assistant-turn` 안에 있지 않습니다. 이 말풍선에는 `assistant-pending`이 붙으므로, 세 번째 규칙으로 카드와 같은 모양을 주면 답변이 완료될 때 화면이 튀지 않습니다. 두 선택자의 우선순위가 같아 뒤에 쓴 규칙이 적용되므로, 이 규칙은 `assistant-message` 규칙 뒤에 두세요.
+
+답변 안에서 좋아요/싫어요 행은 관련 문서 뒤에 표시됩니다. **가이드 시작** 버튼 아래, 관련 문서 위로 옮기려면 답변 전체를 세로 방향 플렉스 박스로 만들고 관련 문서를 맨 뒤로 보내세요.
+
+```css
+.moss-host::part(assistant-turn) { display: flex; flex-direction: column; }
+.moss-host::part(related-articles) { order: 1; }
+```
+
+모든 답변에서 좋아요/싫어요를 **가이드 시작** 버튼과 같은 행에 두는 것은 CSS로 할 수 없습니다. **가이드 시작** 버튼은 말풍선(`assistant-message`) 안에 있고, 좋아요/싫어요 행은 그 밖에 있기 때문입니다.
+
+### CSS 변수
+
+0.17.3부터 위젯은 페이지의 `--moss-*` CSS 변수를 읽습니다. `.moss-host`나 `:root`에 설정하세요. 위젯을 감싸는 자체 요소에 설정해도 되지만, `installModalDialogEscape()`가 위젯을 다이얼로그 안으로 옮긴 동안에는 적용되지 않습니다. [규칙과 주의할 점](#규칙과-주의할-점)을 참고하세요.
+
+```css
+.moss-host {
+  --moss-color-primary: #0F766E;
+  --moss-suggested-queries-gap: 8px;
+  --moss-input-font-size: 14px;
+  --moss-input-line-height: 22px;
+  --moss-send-button-size: 30px;
+}
+```
+
+변수는 두 종류입니다.
+
+- **전역 변수**는 `appearance` 토큰에 대응합니다. 예를 들어 `--moss-color-primary`는 `colors.primary`입니다. 전역 변수는 파트 이름이 없는 요소를 포함해 그 토큰을 쓰는 모든 곳에 적용되며, 앱 코드의 `appearance`와 대시보드보다 우선합니다.
+- **영역 변수**는 한 파트의 속성 하나를 정합니다. 예를 들어 `--moss-suggested-queries-gap`은 `suggested-queries`의 `gap`입니다.
+
+파트의 각 속성에는 영역 변수, 전역 변수, [다크 팔레트](#다크-팔레트), 위젯 자체 값 중 먼저 설정된 값이 적용됩니다. 설정하지 않은 변수는 아무것도 바꾸지 않습니다. `@layer` 밖에 쓴 `::part()` 규칙은 이 모든 값보다 우선합니다.
+
+크기와 줄 높이는 `14px`이나 `0.875rem` 같은 길이로 지정하세요. `1.5`처럼 단위 없는 줄 높이는 일부 요소에만 적용됩니다. 테마를 바꿀 때 `.moss-host`나 `<html>` 같은 상위 요소의 `class`, `style`, `data-theme`, `data-color-scheme` 속성이 바뀌거나, `<head>`의 스타일시트가 바뀌거나, 시스템의 라이트/다크 설정이 바뀌면 열려 있는 위젯에도 반영됩니다.
+
+#### 전역 변수
+
+| 변수 | 토큰 |
+|------|------|
+| `--moss-color-primary` | `colors.primary` |
+| `--moss-color-primary-light` | `colors.primaryLight` |
+| `--moss-color-primary-lighter` | `colors.primaryLighter` |
+| `--moss-color-primary-border` | `colors.primaryBorder` |
+| `--moss-color-surface` | `colors.modalBackground`(패널) |
+| `--moss-color-header-bg` | `colors.headerBackground` |
+| `--moss-color-input-area-bg` | `colors.inputAreaBackground` |
+| `--moss-color-user-message` | `colors.userMessage` |
+| `--moss-color-user-message-text` | `colors.userMessageText` |
+| `--moss-color-assistant-message` | `colors.assistantMessage` |
+| `--moss-color-text` | `colors.text.primary` |
+| `--moss-color-text-secondary` | `colors.text.secondary` |
+| `--moss-color-text-tertiary` | `colors.text.tertiary` |
+| `--moss-color-on-primary` | `colors.text.onPrimary` |
+| `--moss-color-border` | `colors.border` |
+| `--moss-color-success` | `colors.success` |
+| `--moss-color-error` | `colors.error` |
+| `--moss-color-action` | `colors.actionButton` |
+| `--moss-color-action-hover` | `colors.actionButtonHover` |
+| `--moss-font-family` | `typography.fontFamily` |
+| `--moss-font-size-xs` / `sm` / `md` / `lg` | `typography.fontSize.xs` / `sm` / `md` / `lg` |
+| `--moss-line-height-xs` / `sm` / `md` / `lg` | `typography.lineHeight.xs` / `sm` / `md` / `lg` |
+| `--moss-space-3xs` / `2xs` / `set2` / `xs` / `sm` / `md` / `lg` / `xl` / `2xl` | `spacing['3xs']`부터 `spacing['2xl']`까지 |
+| `--moss-radius-sm` / `md` / `lg` / `xl` | `radius.sm` / `md` / `lg` / `xl` |
+| `--moss-shadow-sm` / `md` / `lg` | `shadows.sm` / `md` / `lg` |
+| `--moss-message-paragraph-gap` | `chrome.message.paragraphGap`. 이 변수를 설정하면 `chrome.message` 배치도 켜집니다. |
+
+`colors.highlight`에 대응하는 변수는 없습니다.
+
+#### 영역 변수
+
+영역 변수를 설정하지 않으면 마지막 열의 전역 변수, 다크 팔레트, 위젯 자체 값 순서로 적용됩니다.
+
+**패널과 헤더**
+
+| 변수 | 설정하는 값 | 대체 변수 |
+|------|-------------|-----------|
+| `--moss-panel-bg` | `panel`의 배경 | `--moss-color-surface` |
+| `--moss-panel-color` | `panel`의 글자색 | `--moss-color-text` |
+| `--moss-panel-border` | `panel`의 테두리 | — |
+| `--moss-panel-radius` | `panel`의 모서리 반경 | `--moss-radius-xl` |
+| `--moss-panel-shadow` | `panel`의 그림자 | `--moss-shadow-md` |
+| `--moss-panel-docked-width` | `docked-panel`의 너비 | — |
+| `--moss-panel-docked-border` | `docked-panel`의 네 변 테두리. 위젯 자체 테두리는 페이지 쪽 한 변에만 있습니다. | — |
+| `--moss-panel-docked-shadow` | `docked-panel`의 그림자 | `--moss-shadow-lg` |
+| `--moss-header-padding` | `header`의 여백 | `--moss-space-sm` |
+| `--moss-header-bg` | `header`의 배경 | `--moss-color-header-bg` |
+| `--moss-header-title-color` | `header-title`의 색 | `--moss-color-text` |
+| `--moss-header-title-size` | `header-title`의 글자 크기 | `--moss-font-size-lg` |
+| `--moss-status-dot-size` | `status-dot`의 너비와 높이 | — |
+| `--moss-status-dot-color` | `status-dot`의 색 | `--moss-color-primary` |
+| `--moss-header-button-color` | `header-button`의 색 | `--moss-color-text-tertiary` |
+| `--moss-header-button-padding` | `header-button`의 여백 | — |
+| `--moss-header-button-hover-bg` | 호버 시 `header-button`의 배경 | — |
+| `--moss-header-icon-size` | `header-icon`의 너비와 높이 | — |
+| `--moss-header-icon-stroke-width` | `header-icon`의 선 굵기 | — |
+| `--moss-new-chat-button-disabled-opacity` | 비활성 상태인 `new-chat-button`의 불투명도 | — |
+| `--moss-language-menu-bg` | `language-menu`의 배경 | `--moss-color-surface` |
+| `--moss-language-menu-item-hover-bg` | 호버 시 `language-menu-item`의 배경 | — |
+
+**시작 화면**
+
+| 변수 | 설정하는 값 | 대체 변수 |
+|------|-------------|-----------|
+| `--moss-suggested-queries-gap` | `suggested-queries`의 간격 | `--moss-space-3xs` |
+| `--moss-suggested-query-padding-y` | `suggested-query`의 위아래 여백 | `--moss-space-set2` |
+| `--moss-suggested-query-padding-x` | `suggested-query`의 좌우 여백 | `--moss-space-xs` |
+| `--moss-suggested-query-radius` | `suggested-query`의 모서리 반경 | `--moss-radius-md` |
+| `--moss-suggested-query-hover-bg` | 호버 시 `suggested-query`의 배경 | `--moss-color-primary-lighter` |
+| `--moss-suggested-query-badge-size` | `suggested-query-badge`의 너비와 높이 | — |
+| `--moss-suggested-query-badge-padding` | `suggested-query-badge`의 여백 | — |
+| `--moss-suggested-query-badge-bg` | `suggested-query-badge`의 배경 | `--moss-color-primary-lighter` |
+| `--moss-suggested-query-badge-color` | `suggested-query-badge`의 색 | `--moss-color-primary` |
+| `--moss-suggested-query-icon-size` | `suggested-query-icon`의 너비와 높이 | — |
+| `--moss-suggested-query-icon-stroke-width` | `suggested-query-icon`의 선 굵기 | — |
+| `--moss-suggested-query-text-color` | `suggested-query-text`의 색 | `--moss-color-text` |
+| `--moss-suggested-query-text-size` | `suggested-query-text`의 글자 크기 | `--moss-font-size-md` |
+| `--moss-suggested-query-text-weight` | `suggested-query-text`의 글자 굵기 | — |
+| `--moss-suggested-query-text-letter-spacing` | `suggested-query-text`의 자간 | — |
+| `--moss-recent-chats-border-color` | `recent-chats`의 테두리 색 | `--moss-color-border` |
+| `--moss-recent-chats-radius` | `recent-chats`의 모서리 반경 | `--moss-radius-xl` |
+| `--moss-recent-chat-color` | `recent-chat`의 색 | `--moss-color-text` |
+| `--moss-recent-chat-meta-color` | `recent-chat-meta`의 색 | `--moss-color-text-tertiary` |
+| `--moss-recent-chats-see-all-color` | `recent-chats-see-all`의 색 | `--moss-color-primary` |
+| `--moss-recommended-articles-border-color` | `recommended-articles`의 테두리 색 | `--moss-color-border` |
+| `--moss-recommended-articles-radius` | `recommended-articles`의 모서리 반경 | `--moss-radius-xl` |
+| `--moss-recommended-articles-header-color` | `recommended-articles-header`의 색 | `--moss-color-text` |
+| `--moss-recommended-articles-padding-x` | `recommended-articles-header`와 각 `recommended-article`의 좌우 여백 | 헤더는 `--moss-space-sm`, 각 글은 `--moss-space-xs` |
+| `--moss-recommended-articles-divider` | `recommended-articles-list`의 위쪽 테두리, 즉 제목 아래의 선. `2px dashed #d8deec` 같은 `border` 값으로 지정하며, 두께, 스타일, 색이 모두 적용됩니다. `border-top`과 마찬가지로 색을 빼면 글자색으로 그려집니다. `none`이면 선이 사라집니다. 설정하지 않으면 선 색은 `--moss-color-border`와 다크 팔레트를 따릅니다. | — |
+| `--moss-recommended-articles-gap` | `recommended-articles-list`의 간격 | — |
+| `--moss-recommended-article-padding-y` | `recommended-article`의 위아래 여백 | `--moss-space-xs` |
+| `--moss-recommended-article-hover-bg` | 호버 시 `recommended-article`의 배경 | `--moss-color-primary-lighter` |
+| `--moss-recommended-article-title-color` | `recommended-article-title`의 색 | `--moss-color-primary` |
+| `--moss-recommended-article-title-size` | `recommended-article-title`의 글자 크기 | `--moss-font-size-md` |
+| `--moss-recommended-article-meta-color` | `recommended-article-meta`의 색 | `--moss-color-text-tertiary` |
+| `--moss-recommended-article-meta-size` | `recommended-article-meta`의 글자 크기 | `--moss-font-size-sm` |
+
+**메시지, 피드백, 카드**
+
+| 변수 | 설정하는 값 | 대체 변수 |
+|------|-------------|-----------|
+| `--moss-user-message-bg` | `user-message`의 배경 | `--moss-color-user-message` |
+| `--moss-user-message-color` | `user-message`의 글자색 | `--moss-color-user-message-text` |
+| `--moss-assistant-message-bg` | `assistant-message`의 배경 | `--moss-color-assistant-message` |
+| `--moss-assistant-message-color` | `assistant-message`의 글자색 | `--moss-color-text` |
+| `--moss-message-radius` | 두 말풍선의 모서리 반경 | `--moss-radius-xl` |
+| `--moss-message-padding` | 두 말풍선의 여백 | `--moss-space-set2` |
+| `--moss-message-font-size` | 두 말풍선의 글자 크기 | `--moss-font-size-sm` |
+| `--moss-message-line-height` | 두 말풍선의 줄 높이 | `--moss-line-height-sm` |
+| `--moss-message-link-color` | 답변 안 링크의 색 | `--moss-color-primary` |
+| `--moss-start-guide-button-bg` | `start-guide-button`의 배경 | `--moss-color-action` |
+| `--moss-start-guide-button-color` | `start-guide-button`의 글자색 | `--moss-color-on-primary` |
+| `--moss-start-guide-button-hover-bg` | 호버 시 `start-guide-button`의 배경 | `--moss-color-action-hover`, 그다음 `--moss-start-guide-button-bg` |
+| `--moss-feedback-button-color` | `feedback-button`의 색 | `--moss-color-text-tertiary` |
+| `--moss-feedback-button-active-color` | 선택한 좋아요 버튼의 색 | `--moss-color-primary` |
+| `--moss-feedback-button-negative-color` | 선택한 싫어요 버튼의 색 | `--moss-color-error` |
+| `--moss-card-bg` | `card`의 배경 | `--moss-color-surface` |
+| `--moss-card-border-color` | `card`의 테두리 색 | `--moss-color-border` |
+| `--moss-card-radius` | `card`의 모서리 반경 | `--moss-radius-md` |
+| `--moss-card-color` | `card`의 글자색 | `--moss-color-text` |
+
+**활동 단계**
+
+| 변수 | 설정하는 값 | 대체 변수 |
+|------|-------------|-----------|
+| `--moss-activity-bg` | `activity-loader`와 `activity-summary`의 배경 | `--moss-color-assistant-message` |
+| `--moss-activity-border-color` | 두 요소의 테두리 색 | `--moss-color-border` |
+| `--moss-activity-radius` | 두 요소의 모서리 반경 | `--moss-radius-md` |
+| `--moss-activity-color` | 두 요소의 글자색, 그리고 `activity-step-text`와 `activity-summary-title`의 색 | `--moss-color-text` |
+| `--moss-activity-step-icon-color` | `activity-step-icon`의 색 | — |
+
+**입력창**
+
+| 변수 | 설정하는 값 | 대체 변수 |
+|------|-------------|-----------|
+| `--moss-composer-bg` | `composer`의 배경 | `--moss-color-input-area-bg` |
+| `--moss-input-band-bg` | `input-band`의 배경 | `--moss-color-input-area-bg` |
+| `--moss-input-band-padding-y` | `input-band`의 위아래 여백 | `--moss-space-xs` |
+| `--moss-input-band-padding-x` | `input-band`의 좌우 여백 | `--moss-space-sm` |
+| `--moss-input-pill-bg` | `input-pill`의 배경(잠긴 동안 포함) | — |
+| `--moss-input-pill-border-color` | `input-pill`의 테두리 색 | `--moss-color-primary-border` |
+| `--moss-input-pill-focus-border-color` | 입력란에 포커스가 있을 때 `input-pill`의 테두리 색 | `--moss-input-pill-border-color`, 그다음 `--moss-color-primary-border` |
+| `--moss-input-pill-locked-border-color` | 잠긴 동안 `input-pill`의 테두리 색 | — |
+| `--moss-input-pill-radius` | `input-pill`의 모서리 반경 | `--moss-radius-xl` |
+| `--moss-input-pill-padding` | `input-pill`의 여백 | — |
+| `--moss-input-pill-padding-y` | `input-pill`의 위아래 여백. 좌우 여백은 그대로입니다. | — |
+| `--moss-input-color` | `input`의 글자색 | `--moss-color-text-secondary` |
+| `--moss-input-font-size` | `input`의 글자 크기 | `--moss-font-size-sm` |
+| `--moss-input-line-height` | `input`의 줄 높이. 길이로 지정하며, 전송 버튼은 이 값을 기준으로 맞춰집니다. | `--moss-line-height-sm` |
+| `--moss-input-padding-y` | `input`의 위아래 여백 | — |
+| `--moss-input-placeholder-color` | 플레이스홀더 색 | `--moss-color-text-tertiary` |
+| `--moss-input-locked-placeholder-color` | 잠긴 동안의 플레이스홀더 색 | — |
+| `--moss-send-button-size` | `send-button`의 너비와 높이. 알약 안의 첨부 버튼에도 적용됩니다. | — |
+| `--moss-send-button-bg` | `send-button`의 배경 | `--moss-color-primary` |
+| `--moss-send-button-color` | `send-button`의 아이콘 색 | `--moss-color-on-primary` |
+| `--moss-send-button-locked-bg` | 잠긴 동안 `send-button`의 배경 | — |
+| `--moss-next-button-bg` | `next-button`의 배경 | `--moss-color-action` |
+| `--moss-next-button-color` | `next-button`의 글자색 | `--moss-color-on-primary` |
+| `--moss-next-button-hover-bg` | 호버 시 `next-button`의 배경 | `--moss-color-action-hover`, 그다음 `--moss-next-button-bg` |
+
+"잠긴 동안"은 지원 티켓 카드가 입력창을 잠그는 동안(`input-locked`)을 뜻합니다.
+
+**푸터**
+
+| 변수 | 설정하는 값 | 대체 변수 |
+|------|-------------|-----------|
+| `--moss-footer-padding-y` | `footer`의 위아래 여백 | `--moss-space-xs` |
+| `--moss-footer-padding-x` | `footer`의 좌우 여백 | `--moss-space-xs` |
+| `--moss-footer-gap` | `footer`의 간격 | `--moss-space-xs` |
+| `--moss-footer-bg` | `footer`의 배경 | `--moss-color-surface` |
+| `--moss-footer-border-color` | `footer`의 위쪽 테두리 색 | `--moss-color-border` |
+| `--moss-footer-link-color` | `footer-link`의 색 | `--moss-color-text-tertiary` |
+| `--moss-footer-link-size` | `footer-link`의 글자 크기 | `--moss-font-size-sm` |
+| `--moss-footer-link-hover-color` | 호버 시 `footer-link`의 색 | `--moss-footer-link-color`, 그다음 `--moss-color-text-tertiary` |
+| `--moss-footer-separator-color` | `footer-separator`의 채우기 색. 불투명도 50%로 그려집니다. | `--moss-color-text-tertiary` |
+
+**가이드**
+
+| 변수 | 설정하는 값 | 대체 변수 |
+|------|-------------|-----------|
+| `--moss-guide-bar-bg` | `guide-bar`의 배경 | `--moss-color-primary-lighter` |
+| `--moss-guide-bar-padding` | `guide-bar`의 여백 | — |
+| `--moss-guide-step-number-bg` | `guide-step-number`의 배경 | `--moss-color-primary-light` |
+| `--moss-guide-step-number-color` | `guide-step-number`의 글자색 | `--moss-color-on-primary` |
+| `--moss-guide-step-title-color` | `guide-step-title`의 색 | `--moss-color-text` |
+| `--moss-guide-progress-height` | `guide-progress`의 높이 | — |
+| `--moss-guide-progress-track` | `guide-progress`의 배경 | `--moss-color-surface` |
+| `--moss-guide-progress-fill` | `guide-progress-done`의 배경 | `--moss-color-primary` |
+| `--moss-guide-progress-current-fill` | `guide-progress-current`의 배경 | `--moss-color-primary-light` |
+| `--moss-guide-next-button-bg` | `guide-next-button`의 배경 | `--moss-color-action` |
+| `--moss-guide-next-button-color` | `guide-next-button`의 글자색 | `--moss-color-on-primary` |
+| `--moss-guide-next-button-hover-bg` | 호버 시 `guide-next-button`의 배경 | `--moss-color-action-hover`, 그다음 `--moss-guide-next-button-bg` |
+| `--moss-guide-exit-confirm-bg` | `guide-exit-confirm`의 배경 | — |
+| `--moss-guide-finished-feedback-bg` | `guide-finished-feedback`의 배경 | `--moss-color-assistant-message` |
+| `--moss-guide-list-connector-done-color` | `guide-list-connector`의 완료된 단계에서 이어지는 선의 색이자 그라데이션 위쪽 색 | `--moss-color-primary` |
+| `--moss-guide-list-connector-color` | `guide-list-connector`의 아직 진행하지 않은 단계에서 이어지는 선의 색이자 그라데이션 아래쪽 색 | `--moss-color-primary-light` |
+
+### 다크 팔레트
+
+0.17.3부터 위젯은 다크 페이지의 색상을 따를 수 있습니다. 다음 조건을 모두 만족할 때 따릅니다.
+
+- `AgentProvider` 옵션 `followHostTheme`이 `false`가 아닙니다. 기본값은 `true`입니다.
+- `.moss-host`에 적용되는 CSS `color-scheme` 속성에 `dark`가 포함되어 있습니다. 예: `:root { color-scheme: dark; }`. `<meta name="color-scheme">` 태그만으로는 해당되지 않으며, 이때 속성값은 `normal`입니다. `light`와 `dark`가 모두 있으면 시스템 설정도 다크 모드여야 합니다.
+- 페이지가 `.moss-host`나 `:root`에 `--color-background-primary`와 `--color-text-primary`를 모두 설정합니다. `--moss-*` 변수와 마찬가지로, 위젯을 감싸는 자체 요소에 설정한 값은 위젯이 다이얼로그 안으로 옮겨진 동안 적용되지 않습니다.
+
+이때 위젯은 페이지의 다음 변수에서 색상을 읽습니다.
+
+| 페이지 변수 | 위젯 색상 |
+|-------------|-----------|
+| `--color-background-primary` | 패널과 헤더: `colors.modalBackground`, `colors.headerBackground` |
+| `--color-background-secondary` | 메시지 말풍선(`colors.userMessage`, `colors.assistantMessage`)과 헤더 버튼, 언어 메뉴 항목의 호버 배경 |
+| `--color-background-input` | 입력란의 알약 |
+| `--color-text-primary` | `colors.text.primary`, 사용자 말풍선의 글자(`colors.userMessageText`) |
+| `--color-text-secondary` | `colors.text.secondary` |
+| `--color-text-placeholder` | `colors.text.tertiary` |
+| `--color-text-primary-inverse` | `colors.text.onPrimary` |
+| `--color-border` | `colors.border` |
+| `--color-info` | `colors.primary`, `colors.actionButton` |
+| `--color-info-hover` | `colors.actionButtonHover` |
+| `--color-info-highlight` | `colors.primaryLight` |
+| `--color-info-background` | `colors.primaryLighter`, `colors.inputAreaBackground` |
+| `--color-info-border` | `colors.primaryBorder` |
+| `--color-positive` | `colors.success` |
+| `--color-negative` | `colors.error` |
+
+- 페이지가 정의하지 않은 색상은 원래 값을 유지합니다.
+- 다크 팔레트는 `appearance`와 대시보드보다 우선합니다. `--moss-color-*` 변수나 영역 변수는 다크 팔레트보다 우선합니다. 라이트와 다크 모두에서 패널 색을 바꾸려면 `--moss-color-surface`나 `--moss-panel-bg`를 설정하세요.
+- 페이지를 라이트로 되돌리면 설정한 색상으로 돌아갑니다. 열려 있는 위젯에도 반영됩니다.
+- 다크 페이지에서도 설정한 색상을 유지하려면 `followHostTheme: false`를 설정하세요.
+
 ### 규칙과 주의할 점
 
 - **이름은 공개 API입니다.** 이름을 바꿀 때는 최소 한 번의 마이너 릴리스 동안 이전 이름을 새 이름과 함께 같은 요소에 유지하고, [변경 이력](/ko/changelog)에 알립니다.
 - **기본값과 파트 사이의 요소는 API가 아닙니다.** 파트 자체의 여백, 테두리, 간격이 바뀌면 변경 이력에 "스타일 훅" 항목으로 적습니다.
-- **SDK는 파트 자체의 속성에 `!important`를 쓰지 않습니다.**
+- **SDK는 파트 자체의 속성에 `!important`를 쓰지 않습니다.** 단, [`debugParts`](#화면에서-파트-찾기)를 켠 동안 그리는 외곽선은 예외입니다.
 - **파트 규칙은 위젯이 실행 중에 바꾸는 스타일도 덮어씁니다.** 규칙에서 설정한 속성은 위젯이 스스로 바꾸지 못하게 고정됩니다. 질문과 헤더 버튼의 호버 색, 알약의 포커스 테두리가 그 예입니다. `:hover`와 `:focus-within`은 직접 꾸미세요.
-- **위젯이 측정하는 크기와 위치는 바꾸지 마세요.** 패널의 크기와 위치는 끌기, 크기 조절, 하이라이트를 피해 비켜서기가 정합니다. `chrome.inputBar`(알약 입력창)를 설정한 상태에서 입력란의 `font-size`를 바꾸면 [`chrome.inputBar.lineHeight`](#입력창)도 `'20px'` 같은 길이로 설정하세요. 전송 버튼은 이 값을 기준으로 맞춰집니다. `chrome.inputBar`를 설정하기만 해도 위젯은 알약 입력창으로 바뀝니다.
-- **위젯 자체의 레이아웃 속성은 건드리지 마세요.** 알약 입력창에서 위젯은 28px 전송 버튼을 그 크기를 기준으로 입력란의 마지막 줄 가운데에 맞추고, 첨부 버튼과 다음 버튼의 크기를 알약의 여백과 테두리에서 정합니다. 그래서 `send-button`의 크기나 `input-pill`의 여백 또는 테두리 두께를 바꾸면 버튼들이 어긋납니다. `panel`, `header`, `message-list`, `composer`의 `position`, `overflow`, `display`, `pointer-events`는 창 끌기, 목록 스크롤, 언어 메뉴 배치에 쓰입니다.
-- **규칙은 `.moss-host`로 범위를 정하세요.** 페이지의 다른 컴포넌트를 위해 쓴 규칙처럼 범위를 정하지 않은 `::part()` 규칙은 위젯에도 적용됩니다. 위젯을 감싸는 자체 요소가 아니라 `.moss-host`에 규칙을 거세요. `installModalDialogEscape()`가 위젯을 열린 `<dialog>` 안으로 옮기면 위젯이 그 요소 밖으로 나갑니다. [네이티브 모달 다이얼로그](/ko/sdk/advanced#네이티브-모달-다이얼로그)를 참고하세요.
+- **실행 중인 애니메이션은 그 애니메이션이 바꾸는 속성에서 파트 규칙보다 우선합니다.** 단계 목록에서 현재 단계 아래의 선(`guide-list-connector guide-list-transition`)은 `opacity`가 반복해서 바뀌므로, 그동안에는 파트 규칙의 `opacity`가 적용되지 않습니다. 파트에 `animation: none`을 설정하면 애니메이션이 멈추고 설정한 `opacity`가 적용됩니다. `background`, `width` 같은 다른 속성에는 애니메이션 중에도 규칙이 적용됩니다. 현재 단계의 `guide-list-badge`와 가이드 바의 `guide-progress-current`도 같은 방식으로 `opacity`가 바뀝니다.
+- **`::part()` 규칙은 `@layer` 밖에 쓰세요.** 0.17.3부터 위젯은 CSS 변수와 다크 팔레트를 캐스케이드 레이어에서 적용합니다. 레이어 밖의 `::part()` 규칙은 이 값들보다 우선하지만, 페이지 자체 레이어 안의 규칙은 밀릴 수 있습니다.
+- **위젯이 측정하는 크기와 위치는 바꾸지 마세요.** 패널의 크기와 위치는 끌기, 크기 조절, 하이라이트를 피해 비켜서기가 정합니다. `chrome.inputBar`(알약 입력창)를 설정한 상태에서 입력란의 `font-size`를 바꾸면 [`chrome.inputBar.lineHeight`](#입력창)도 `'20px'` 같은 길이로 설정하세요. 전송 버튼은 이 값을 기준으로 맞춰집니다. 0.17.3부터는 `--moss-input-font-size`와 `--moss-input-line-height`(길이)로도 같은 효과를 내며, 정렬이 유지됩니다. `chrome.inputBar`를 설정하기만 해도 위젯은 알약 입력창으로 바뀝니다.
+- **위젯 자체의 레이아웃 속성은 건드리지 마세요.** 알약 입력창에서 위젯은 28px 전송 버튼을 그 크기를 기준으로 입력란의 마지막 줄 가운데에 맞추고, 첨부 버튼과 다음 버튼의 크기를 알약의 여백과 테두리에서 정합니다. 그래서 `send-button`의 크기나 `input-pill`의 여백 또는 테두리 두께를 바꾸면 버튼들이 어긋납니다. 0.17.3부터는 `--moss-send-button-size`와 `--moss-input-padding-y`로 이 크기들을 함께 바꿀 수 있습니다. `panel`, `header`, `message-list`, `composer`의 `position`, `overflow`, `display`, `pointer-events`는 창 끌기, 목록 스크롤, 언어 메뉴 배치에 쓰입니다.
+- **규칙은 `.moss-host`로 범위를 정하세요.** 페이지의 다른 컴포넌트를 위해 쓴 규칙처럼 범위를 정하지 않은 `::part()` 규칙은 위젯에도 적용됩니다. 규칙은 위젯을 감싸는 자체 요소가 아니라 `.moss-host`에 걸고, CSS 변수는 `.moss-host`나 `:root`에 설정하세요. `installModalDialogEscape()`가 위젯을 열린 `<dialog>` 안으로 옮기면 위젯이 그 요소 밖으로 나갑니다. [네이티브 모달 다이얼로그](/ko/sdk/advanced#네이티브-모달-다이얼로그)를 참고하세요.
 - **`::part()`는 이름이 붙은 요소만 선택합니다.** `.moss-host::part(header) span`처럼 그 안을 가리키는 선택자는 아무것도 선택하지 않습니다.
 
 ## 프리셋
@@ -451,6 +775,8 @@ openChat({ x: 24, y: 80, width: 420, height: 600 });
 
 `LinkConfig`는 `{ label: string, url: string, icon?: ... }`입니다. 링크는 새 탭에서 열립니다.
 
+0.17.3부터는 `chrome.attachments: { position: 'footer' }`로 첨부 버튼을 푸터 행의 맨 앞에 둘 수 있습니다. [첨부 파일](#첨부-파일-베타)을 참고하세요.
+
 `icon`에는 `'external-link'`, `'ticket'`, `'none'`이나, 인라인 SVG 같은 React 요소를 직접 넣을 수 있습니다. React 요소는 장식으로 표시되며 스크린 리더에는 숨겨집니다. 도움말 센터 아이콘은 라벨 뒤에, 티켓 아이콘은 라벨 앞에 옵니다. 설정하지 않으면 도움말 센터 링크에는 "↗"가 붙고 티켓 링크에는 아이콘이 없습니다. React 요소는 앱 코드에서만 설정할 수 있으며, 대시보드에 저장된 아이콘 이름이 있으면 그 이름이 요소를 대체합니다.
 
 ```tsx
@@ -567,9 +893,24 @@ appearance: {
 
 | 키 | 타입 | 기본값 | 하는 일 |
 |----|------|--------|---------|
-| `chrome.attachments` | `boolean` | `false` | `true`이면 입력창 옆에 클립 버튼을 추가하고, 입력창에 파일을 끌어다 놓을 수 있게 합니다 |
+| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`나 객체를 지정하면 `position`이 정한 위치에 클립 버튼을 추가하고, 입력창에 파일을 끌어다 놓을 수 있게 합니다. `'footer'`면 푸터 행에도 끌어다 놓을 수 있습니다 |
+| `chrome.attachments.position` | `'composer' \| 'input' \| 'footer'` | `'composer'` | 0.17.3부터. 버튼 위치: 입력창의 입력란 왼쪽, 입력란 알약 안의 전송 버튼 앞, 푸터 행의 맨 앞(링크 앞) |
 
-사용자는 PDF, PNG, JPEG 파일을 메시지당 5개까지, 파일당 10 MB까지 첨부할 수 있습니다. 파일은 Moss 배포의 첨부 파일 저장소에 업로드되어 세션과 함께 보관됩니다. 모델은 파일을 읽지 않습니다. 사용자가 확인한 단계 중 파일을 받는 API 액션이나 MCP 도구만 파일을 받습니다. 설정하지 않거나 `false`이면 첨부 버튼이 없고 아무것도 업로드되지 않습니다.
+```tsx
+appearance: {
+  chrome: {
+    attachments: { position: 'footer' },
+    footer: { enabled: true, helpCenter: { label: 'Help center', url: 'https://help.example.com' } },
+  },
+}
+```
+
+- `'input'`에는 알약 입력창(`chrome.inputBar`)이 필요하고, `'footer'`에는 링크가 하나 이상 있는 푸터가 필요합니다.
+- 조건이 맞지 않거나 그 밖의 값을 지정하면 버튼은 입력창에 그대로 있고, 개발 빌드에서 경고를 남깁니다. 버튼만을 위해 푸터를 추가하지는 않습니다. `{ enabled: false }`를 포함해 어떤 객체를 지정해도 첨부 파일이 켜지며, `position` 외의 키가 있으면 개발 빌드에서 한 번 경고합니다. 첨부 파일을 끄려면 `false`로 설정하세요.
+- 어느 위치에서든 버튼은 같은 파일 선택 창을 열고, 채팅이 연결되지 않았을 때, Moss가 답하는 동안, 지원 티켓 카드가 입력창을 잠그는 동안에는 비활성화됩니다. 푸터에서는 입력창이 표시될 때만 보입니다. 입력창에 끌어다 놓은 파일은 위치와 관계없이 첨부됩니다. `'footer'`면 버튼이 푸터 행에 있는 동안 푸터 행 어디에 끌어다 놓아도 같은 방식으로 첨부됩니다.
+- 스타일 훅은 `attach-button`이며, 해당 위치에서는 `attach-in-input`이나 `attach-in-footer`도 붙습니다. 알약 안에서는 전송 버튼과 같은 크기이며, `--moss-send-button-size`로 두 버튼의 크기를 함께 정합니다.
+
+사용자는 PDF, PNG, JPEG 파일을 메시지당 5개까지, 파일당 10 MB까지 첨부할 수 있습니다. 파일은 사용자가 선택하거나 끌어다 놓는 즉시, 메시지를 보내기 전에 Moss 배포의 첨부 파일 저장소에 업로드되며 세션과 함께 보관됩니다. 보내기 전에 파일을 빼도 업로드된 파일은 삭제되지 않습니다. 모델은 파일을 읽지 않습니다. 사용자가 확인한 단계 중 파일을 받는 API 액션이나 MCP 도구만 파일을 받습니다. 설정하지 않거나 `false`이면 첨부 버튼이 없고 아무것도 업로드되지 않습니다.
 
 ## 초기 화면
 
@@ -693,6 +1034,14 @@ appearance: {
 
 npm 패키지에서는 대시보드의 **콘텐츠 > 추천 콘텐츠**에 저장한 예외 상태가 적용되지 않습니다. 앱 코드에서 설정하세요.
 
+## 0.17.3의 새 기능
+
+- [CSS 변수](#css-변수): 테마 토큰에 대응하는 전역 `--moss-*` 변수와, 파트 하나의 속성을 정하는 영역 변수
+- 페이지 색상을 따르는 [다크 팔레트](#다크-팔레트)와 `AgentProvider` 옵션 `followHostTheme`
+- 각 요소의 파트 이름을 보여 주는 `AgentProvider` 옵션 [`debugParts`](#화면에서-파트-찾기)
+- 새 [파트 이름](#파트-이름): 메시지, 완료 전 답변과 답변 전체, 관련 문서, 좋아요/싫어요 행, 카드, 입력창 색 띠, 잠긴 입력창, 첨부 버튼, 언어 메뉴, 도킹 패널, 최근 대화, 가이드 종료 상자, 단계 목록의 행과 배지와 연결선
+- `chrome.attachments.position`
+
 ## 0.17.1의 새 기능
 
 - [스타일 훅](#스타일-훅): 자체 CSS의 `.moss-host::part()` 규칙으로 위젯을 꾸밉니다
@@ -720,7 +1069,13 @@ npm 패키지에서는 대시보드의 **콘텐츠 > 추천 콘텐츠**에 저�
 키가 올바른 위치에 있는지(`title`이 아니라 `chrome.title`), 그리고 `chrome.header`가 설정되어 있는지 확인하세요. 그다음 대시보드를 확인하세요. **브랜딩**이나 **테마**에 저장된 값이 앱 코드보다 우선합니다. [설정이 반영되지 않을 때](#설정이-반영되지-않을-때)를 참고하세요.
 
 **페이지 CSS로 위젯을 꾸밀 수 있나요?**
-0.17.1부터는 스타일 훅으로 꾸밀 수 있습니다. 페이지의 스타일시트에 `.moss-host::part(<name>)` 규칙을 쓰세요. 그 밖의 선택자는 위젯의 섀도 루트 안에 닿지 않습니다. 0.17.0 이하에서는 `appearance`를 쓰세요. `AssistantButton`과 `FloatingActionBar`는 페이지 DOM에 렌더링되므로 페이지 CSS가 평소처럼 적용됩니다. [스타일 훅](#스타일-훅)을 참고하세요.
+0.17.1부터는 스타일 훅으로 꾸밀 수 있습니다. 페이지의 스타일시트에 `.moss-host::part(<name>)` 규칙을 쓰세요. 0.17.3부터는 `--moss-*` CSS 변수도 쓸 수 있습니다. 그 밖의 선택자는 위젯의 섀도 루트 안에 닿지 않습니다. 0.17.0 이하에서는 `appearance`를 쓰세요. `AssistantButton`과 `FloatingActionBar`는 페이지 DOM에 렌더링되므로 페이지 CSS가 평소처럼 적용됩니다. [스타일 훅](#스타일-훅)을 참고하세요.
+
+**요소의 파트 이름은 어떻게 찾나요?**
+0.17.3부터 `debugParts: true`를 설정하고 요소에 포인터를 올리면 라벨에 선택자가 나옵니다. [화면에서 파트 찾기](#화면에서-파트-찾기)를 참고하세요.
+
+**위젯이 페이지의 다크 모드를 따르게 할 수 있나요?**
+0.17.3부터는 가능합니다. 페이지가 `--color-background-primary`와 `--color-text-primary`를 설정하고 CSS `color-scheme` 속성이 다크이면 따릅니다. [다크 팔레트](#다크-팔레트)를 참고하세요.
 
 **하이라이트된 요소의 빨간 외곽선 색을 바꾸려면 어떻게 하나요?**
 `appearance.colors.highlight`에 16진수 색상을 설정하세요.

@@ -1,6 +1,6 @@
 ---
 title: "Appearance"
-description: "Theme the Moss widget: presets, tokens, the chat window, header and footer, the start screen and fallback states, style hooks for your own CSS, and how dashboard values combine with yours"
+description: "Theme the Moss widget: presets, tokens, the chat window, header and footer, the start screen and fallback states, style hooks and CSS variables for your own CSS, a dark palette from your page, and how dashboard values combine with yours"
 icon: "palette"
 ---
 
@@ -88,6 +88,8 @@ A few more theme and branding keys can be saved for the application through the 
 
 A field left blank in the dashboard leaves your value or the preset's in place. To let your code decide a key that the dashboard has a field for, clear that field.
 
+From 0.17.3, your page's global CSS variables, such as `--moss-color-primary`, and the [dark palette](#dark-palette) apply after all of these, so they win over both your `appearance` and the dashboard. See [CSS variables](#css-variables).
+
 The zero state is under **Content > Suggested Content**. See [Suggested content](/en/dashboard/suggested-content) for the dashboard side.
 
 ### When dashboard values arrive
@@ -116,6 +118,7 @@ A key at the wrong level is ignored, with no error or console warning. For examp
 3. **Check the dashboard.** For the theme and branding keys listed above, a saved dashboard value wins over yours.
 4. **Check the companion key.** `chrome.title` needs `chrome.header`, the `streamActivity` option needs `chrome.loader: 'steps'`, and `chrome.guide.minimize` has no effect in a docked layout.
 5. **Check for a saved position.** Moss keeps the window's position and size for the browser tab, so a new `modal.defaultPosition` or `modal.defaultSize` shows in a new tab, or after **Reset Chat Position** in the original header. See [What the user can do](#what-the-user-can-do).
+6. **Check your page's CSS.** From 0.17.3, a global `--moss-*` variable on your page, or the dark palette on a dark page, wins over `appearance` and the dashboard. See [CSS variables](#css-variables) and [Dark palette](#dark-palette).
 
 ## Style hooks
 
@@ -132,6 +135,8 @@ A `::part()` rule in your page overrides the widget's own style for that propert
 
 Reach for `appearance` first: a token such as `colors.primary` applies everywhere it is used, and an admin can change the theme and branding keys in the dashboard. A style hook is the tool for what `appearance` has no key for, such as one element's padding, border or gap.
 
+From 0.17.3, [CSS variables](#css-variables) set the widget's colors, sizes and spacing from your stylesheet without a rule per element, and [`debugParts`](#finding-a-part-on-screen) shows each element's part name on screen.
+
 Two components render in your page's own DOM, outside the shadow root, where your CSS applies as usual: `AssistantButton` and `FloatingActionBar`.
 
 | To change | Rule to add to your stylesheet |
@@ -140,11 +145,26 @@ Two components render in your page's own DOM, outside the shadow root, where you
 | Weight of the suggested question text | `.moss-host::part(suggested-query-text) { font-weight: 600; }` |
 | Color of the current guide step title | `.moss-host::part(guide-step-title) { color: #334155; }` |
 
+### Finding a part on screen
+
+From 0.17.3, set the `AgentProvider` option `debugParts: true` while you write your CSS, and open the chat:
+
+- Every named element has a dashed outline. The one under the pointer has a solid outline.
+- A label in the top-left corner of the page shows the selector for the element under the pointer, with its state names, such as `.moss-host::part(recommended-articles-header expanded)`. The label changes as the state does.
+- The widget keeps working: clicks and the keyboard go through, the outlines change no element's size, and an element with keyboard focus keeps its focus ring.
+
+The label lists every name on the element. Drop a state name, such as `expanded`, to match the element in every state.
+
+`debugParts` is `false` by default and works independently of `debugMode`. Everyone who opens the chat sees the outlines, so leave it off in production. Turn it off before you check your final styles too: its outlines are `!important` and hide any `outline` you set on a part.
+
 ### Part names
 
 | Name | Element |
 |------|---------|
 | `panel` | The chat panel. |
+| `docked-panel` | From 0.17.3. The full-height frame of a docked panel, `layout.mode: 'docked'`. `panel` is inside it. |
+| `language-menu` | From 0.17.3. The language menu that the original header's globe button opens. |
+| `language-menu-item` | From 0.17.3. Each language in that menu. |
 | `header` | The header row. |
 | `header-title` | The title. |
 | `status-dot` | The dot before the title. It fills with its `color`. |
@@ -159,6 +179,8 @@ Two components render in your page's own DOM, outside the shadow root, where you
 | `suggested-query-text` | A question's text. |
 | `recent-chats` | The Recent chats box. |
 | `recent-chat` | Each earlier chat, there and in See all. |
+| `recent-chat-meta` | From 0.17.3. The line beside an earlier chat's title: when it was last active, after "Guide ·" when the chat ran a guide. |
+| `recent-chats-title` | From 0.17.3. The Recent chats title. |
 | `recent-chats-see-all` | See all. |
 | `recommended-articles` | The Recommended articles box. |
 | `recommended-articles-header` | Its toggle row. It also carries `expanded` while the list is open: `::part(recommended-articles-header expanded)`. Use `expanded` only together with an element name; later releases may put it on other elements. |
@@ -182,14 +204,31 @@ Two components render in your page's own DOM, outside the shadow root, where you
 | `activity-summary-list` | The steps, while open. |
 | `streamed-answer-progress` | The thin line that moves along the bottom edge of an answer while it is written, with `streamActivity`. It draws in its `color`, and `display: none` hides it. |
 | `streamed-answer-preparing` | The line under an answer's text while a guide is prepared, with `streamActivity`: "Preparing your guide", then the number of steps so far, as in "Preparing your guide · 3 steps". The count is a preview: the guide may have a step more or fewer. It draws in its `color`, and `display: none` hides it. |
-| `composer` | The input bar: the input and the buttons beside it. With `chrome.inputBar.backgroundTint` set, the tinted band around it has no name of its own. |
+| `user-message` | From 0.17.3. The user's message bubble. |
+| `assistant-message` | From 0.17.3. Moss's answer bubble, also before the answer is complete. |
+| `assistant-pending` | From 0.17.3. A state name: an `assistant-message` shown before its answer is complete, the answer's text while it streams or a guide's next step shown early, as in `::part(assistant-message assistant-pending)`. No `assistant-turn` is around it yet. The completed bubble has `assistant-message` alone. |
+| `assistant-turn` | From 0.17.3. A completed answer with what comes with it: its bubble (`assistant-message`), its related articles and its 👍 👎 row. |
+| `related-articles` | From 0.17.3. The articles an answer cites, under its bubble. Its top border is the line above them. The start screen's articles are `recommended-articles`. |
+| `related-articles-title` | From 0.17.3. "Related articles" over them. |
+| `related-article` | From 0.17.3. Each of those articles: a card or a row, as `chrome.relatedArticles.variant` sets. |
+| `related-article-title` | From 0.17.3. An article's title. |
+| `related-article-meta` | From 0.17.3. The line under the title, as in "Help center · 3 min read". |
+| `related-article-icon` | From 0.17.3. The document icon before the title. It draws in its `color`. |
+| `start-guide-button` | From 0.17.3. Start guide, in an answer that offers a guide. |
+| `feedback-row` | From 0.17.3. The row of 👍 and 👎 under an answer. It shows while the pointer is on the answer and once the answer is rated. To keep it shown and clickable, set `opacity: 1; pointer-events: auto`: off hover the row has `pointer-events: none`, so with `opacity` alone the buttons show but can't be clicked or tapped. |
+| `feedback-button` | From 0.17.3. 👍 and 👎. 👎 also carries `feedback-negative`, and the one the user chose `feedback-chosen`: `::part(feedback-negative feedback-chosen)`. |
+| `card` | From 0.17.3. The frame of a card in the chat: a support ticket draft, or the records a user approves before Moss creates them. |
+| `composer` | The input bar: the input and the buttons beside it. |
+| `input-band` | From 0.17.3. The tinted band around the input bar, with `chrome.inputBar.backgroundTint` set. On 0.17.1 it has no name. |
+| `input-locked` | From 0.17.3. A state name: `input`, `input-pill` and `send-button` carry it while a support ticket card holds the input, as in `::part(input-pill input-locked)`. |
+| `attach-button` | From 0.17.3. The attach button, with `chrome.attachments`. With `chrome.attachments.position` set to `'input'` or `'footer'`, it also carries `attach-in-input` or `attach-in-footer`: `::part(attach-button attach-in-footer)`. See [Attachments](#attachments-beta). |
 | `input-pill` | The bordered pill around the input and the send button, when `chrome.inputBar` is set. |
 | `input` | The message box. `::part(input)::placeholder` styles its placeholder. |
 | `send-button` | The send button. |
 | `footer` | The footer row. |
 | `footer-link` | Each footer link. Help center also carries `help-center-link`, and Open a ticket `ticket-link`. |
 | `footer-link-icon` | A footer link's built-in icon. |
-| `footer-separator` | The dot between the two links. |
+| `footer-separator` | The dot between the two links. From 0.17.3, also the dot after the attach button when it sits in the footer. |
 | `guide-bar` | The guide bar under the header while a guide runs: the current step, the progress and Next. |
 | `guide-step-number` | The current step's number. |
 | `guide-step-title` | The current step's title. |
@@ -199,7 +238,13 @@ Two components render in your page's own DOM, outside the shadow root, where you
 | `guide-progress-done` | The darker fill over it, under the finished steps. Its width is the progress. |
 | `guide-next-button` | Next in the guide bar. |
 | `guide-next-hint` | "Click Next when you're ready." in the guide bar, on a step with nothing to click, while Next is in the bar. |
+| `guide-finished-feedback` | From 0.17.3. The box shown when a guide ends, with 👍, 👎 and Done. |
 | `guide-steps` | The step list, which opens in place of the bar. It opens and closes by its `display`, `opacity`, `visibility` and `pointer-events`; leave those alone. |
+| `guide-list-row` | From 0.17.3. Each step in the step list. Its `gap` is the space between the badge and the text. |
+| `guide-list-badge` | From 0.17.3. A step's number, or the check on a finished step. |
+| `guide-list-title` | From 0.17.3. A step's title. |
+| `guide-list-description` | From 0.17.3. A step's description, when it has one. |
+| `guide-list-connector` | From 0.17.3. The line from each badge down to the next. It also carries its state: `guide-list-done` (from a finished step to the next finished or current one), `guide-list-transition` (the gradient under the current step, or under a finished step followed by one still to come) or `guide-list-pending` (from a step still to come), as in `::part(guide-list-connector guide-list-pending)`. Use a state name only together with `guide-list-connector`. It draws with its `background`. The line under the current step pulses; see [Rules and pitfalls](#rules-and-pitfalls). |
 | `guide-collapse-button` | The chevron that closes the step list. |
 | `guide-exit-button` | Exit guide, under the step list. |
 | `guide-exit-confirm` | The "Exit this guide?" confirmation over the bar. |
@@ -210,15 +255,294 @@ Two components render in your page's own DOM, outside the shadow root, where you
 
 The SDK exports the names as `MOSS_PART_NAMES`, and the type of one name as `MossPartName`.
 
+From 0.17.3, `assistant-turn` styles a completed answer together with its related articles and 👍 👎 row. For one card per answer, style the turn and flatten the bubble inside it:
+
+```css
+.moss-host::part(assistant-turn) { padding: 16px 14px 18px; border-radius: 18px; background-color: #f6f7f9; }
+.moss-host::part(assistant-message) { padding: 0; border-radius: 0; background-color: transparent; }
+.moss-host::part(assistant-message assistant-pending) { padding: 16px 14px 18px; border-radius: 18px; background-color: #f6f7f9; }
+.moss-host::part(feedback-row) { opacity: 1; pointer-events: auto; padding-left: 0; }
+```
+
+A bubble shown before its answer is complete, the answer's text while it streams or a guide's next step shown early, has no `assistant-turn` around it yet. It carries `assistant-pending`, so the third rule gives it the card's look and the answer doesn't jump when it completes. Keep that rule after the plain `assistant-message` rule: the two selectors weigh the same, so the later one wins.
+
+In the turn, the 👍 👎 row comes after the related articles. To put it under Start guide, above the articles, make the turn a column and move the articles to the end:
+
+```css
+.moss-host::part(assistant-turn) { display: flex; flex-direction: column; }
+.moss-host::part(related-articles) { order: 1; }
+```
+
+CSS can't put 👍 👎 on Start guide's own row for every answer: Start guide is inside the bubble (`assistant-message`), and the 👍 👎 row is outside it.
+
+### CSS variables
+
+From 0.17.3, the widget reads `--moss-*` CSS variables from your page. Set them on `.moss-host` or on `:root`. An element of yours around the widget works too, except while `installModalDialogEscape()` has moved the widget into a dialog; see [Rules and pitfalls](#rules-and-pitfalls).
+
+```css
+.moss-host {
+  --moss-color-primary: #0F766E;
+  --moss-suggested-queries-gap: 8px;
+  --moss-input-font-size: 14px;
+  --moss-input-line-height: 22px;
+  --moss-send-button-size: 30px;
+}
+```
+
+There are two kinds:
+
+- **Global variables** stand for `appearance` tokens: `--moss-color-primary` is `colors.primary`. A global variable applies everywhere its token is used, elements without a part name included, and wins over your `appearance` and the dashboard.
+- **Area variables** set one property of one part: `--moss-suggested-queries-gap` is the `gap` of `suggested-queries`.
+
+For a part's property, the widget uses the first of these that is set: the area variable, the global variable, the [dark palette](#dark-palette), the widget's own value. A variable you don't set changes nothing. A `::part()` rule outside any `@layer` wins over all of them.
+
+Give sizes and line heights as lengths, such as `14px` or `0.875rem`: a unitless line height such as `1.5` doesn't reach every element. A theme switch updates an open widget when it changes the `class`, `style`, `data-theme` or `data-color-scheme` attribute of `.moss-host` or an element above it, such as `<html>`, or a stylesheet in `<head>`, and when the system's light or dark setting changes.
+
+#### Global variables
+
+| Variable | Token |
+|----------|-------|
+| `--moss-color-primary` | `colors.primary` |
+| `--moss-color-primary-light` | `colors.primaryLight` |
+| `--moss-color-primary-lighter` | `colors.primaryLighter` |
+| `--moss-color-primary-border` | `colors.primaryBorder` |
+| `--moss-color-surface` | `colors.modalBackground`, the panel |
+| `--moss-color-header-bg` | `colors.headerBackground` |
+| `--moss-color-input-area-bg` | `colors.inputAreaBackground` |
+| `--moss-color-user-message` | `colors.userMessage` |
+| `--moss-color-user-message-text` | `colors.userMessageText` |
+| `--moss-color-assistant-message` | `colors.assistantMessage` |
+| `--moss-color-text` | `colors.text.primary` |
+| `--moss-color-text-secondary` | `colors.text.secondary` |
+| `--moss-color-text-tertiary` | `colors.text.tertiary` |
+| `--moss-color-on-primary` | `colors.text.onPrimary` |
+| `--moss-color-border` | `colors.border` |
+| `--moss-color-success` | `colors.success` |
+| `--moss-color-error` | `colors.error` |
+| `--moss-color-action` | `colors.actionButton` |
+| `--moss-color-action-hover` | `colors.actionButtonHover` |
+| `--moss-font-family` | `typography.fontFamily` |
+| `--moss-font-size-xs` / `sm` / `md` / `lg` | `typography.fontSize.xs` / `sm` / `md` / `lg` |
+| `--moss-line-height-xs` / `sm` / `md` / `lg` | `typography.lineHeight.xs` / `sm` / `md` / `lg` |
+| `--moss-space-3xs` / `2xs` / `set2` / `xs` / `sm` / `md` / `lg` / `xl` / `2xl` | `spacing['3xs']` to `spacing['2xl']` |
+| `--moss-radius-sm` / `md` / `lg` / `xl` | `radius.sm` / `md` / `lg` / `xl` |
+| `--moss-shadow-sm` / `md` / `lg` | `shadows.sm` / `md` / `lg` |
+| `--moss-message-paragraph-gap` | `chrome.message.paragraphGap`. Setting it also turns on the `chrome.message` layout. |
+
+`colors.highlight` has no variable.
+
+#### Area variables
+
+Each area variable falls back to the global variable in the last column, then to the dark palette and the widget's own value.
+
+**Panel and header**
+
+| Variable | Sets | Falls back to |
+|----------|------|---------------|
+| `--moss-panel-bg` | `panel` background | `--moss-color-surface` |
+| `--moss-panel-color` | `panel` text color | `--moss-color-text` |
+| `--moss-panel-border` | `panel` border | — |
+| `--moss-panel-radius` | `panel` corner radius | `--moss-radius-xl` |
+| `--moss-panel-shadow` | `panel` shadow | `--moss-shadow-md` |
+| `--moss-panel-docked-width` | `docked-panel` width | — |
+| `--moss-panel-docked-border` | `docked-panel` border, on all four sides. The widget's own border is only on the side facing the page. | — |
+| `--moss-panel-docked-shadow` | `docked-panel` shadow | `--moss-shadow-lg` |
+| `--moss-header-padding` | `header` padding | `--moss-space-sm` |
+| `--moss-header-bg` | `header` background | `--moss-color-header-bg` |
+| `--moss-header-title-color` | `header-title` color | `--moss-color-text` |
+| `--moss-header-title-size` | `header-title` font size | `--moss-font-size-lg` |
+| `--moss-status-dot-size` | `status-dot` width and height | — |
+| `--moss-status-dot-color` | `status-dot` color | `--moss-color-primary` |
+| `--moss-header-button-color` | `header-button` color | `--moss-color-text-tertiary` |
+| `--moss-header-button-padding` | `header-button` padding | — |
+| `--moss-header-button-hover-bg` | `header-button` background on hover | — |
+| `--moss-header-icon-size` | `header-icon` width and height | — |
+| `--moss-header-icon-stroke-width` | `header-icon` stroke width | — |
+| `--moss-new-chat-button-disabled-opacity` | `new-chat-button` opacity while disabled | — |
+| `--moss-language-menu-bg` | `language-menu` background | `--moss-color-surface` |
+| `--moss-language-menu-item-hover-bg` | `language-menu-item` background on hover | — |
+
+**Start screen**
+
+| Variable | Sets | Falls back to |
+|----------|------|---------------|
+| `--moss-suggested-queries-gap` | `suggested-queries` gap | `--moss-space-3xs` |
+| `--moss-suggested-query-padding-y` | `suggested-query` top and bottom padding | `--moss-space-set2` |
+| `--moss-suggested-query-padding-x` | `suggested-query` left and right padding | `--moss-space-xs` |
+| `--moss-suggested-query-radius` | `suggested-query` corner radius | `--moss-radius-md` |
+| `--moss-suggested-query-hover-bg` | `suggested-query` background on hover | `--moss-color-primary-lighter` |
+| `--moss-suggested-query-badge-size` | `suggested-query-badge` width and height | — |
+| `--moss-suggested-query-badge-padding` | `suggested-query-badge` padding | — |
+| `--moss-suggested-query-badge-bg` | `suggested-query-badge` background | `--moss-color-primary-lighter` |
+| `--moss-suggested-query-badge-color` | `suggested-query-badge` color | `--moss-color-primary` |
+| `--moss-suggested-query-icon-size` | `suggested-query-icon` width and height | — |
+| `--moss-suggested-query-icon-stroke-width` | `suggested-query-icon` stroke width | — |
+| `--moss-suggested-query-text-color` | `suggested-query-text` color | `--moss-color-text` |
+| `--moss-suggested-query-text-size` | `suggested-query-text` font size | `--moss-font-size-md` |
+| `--moss-suggested-query-text-weight` | `suggested-query-text` font weight | — |
+| `--moss-suggested-query-text-letter-spacing` | `suggested-query-text` letter spacing | — |
+| `--moss-recent-chats-border-color` | `recent-chats` border color | `--moss-color-border` |
+| `--moss-recent-chats-radius` | `recent-chats` corner radius | `--moss-radius-xl` |
+| `--moss-recent-chat-color` | `recent-chat` color | `--moss-color-text` |
+| `--moss-recent-chat-meta-color` | `recent-chat-meta` color | `--moss-color-text-tertiary` |
+| `--moss-recent-chats-see-all-color` | `recent-chats-see-all` color | `--moss-color-primary` |
+| `--moss-recommended-articles-border-color` | `recommended-articles` border color | `--moss-color-border` |
+| `--moss-recommended-articles-radius` | `recommended-articles` corner radius | `--moss-radius-xl` |
+| `--moss-recommended-articles-header-color` | `recommended-articles-header` color | `--moss-color-text` |
+| `--moss-recommended-articles-padding-x` | Left and right padding of `recommended-articles-header` and of each `recommended-article` | `--moss-space-sm` for the header, `--moss-space-xs` for the articles |
+| `--moss-recommended-articles-divider` | `recommended-articles-list` top border, the line under the title, as a `border` value such as `2px dashed #d8deec`. Width, style and color all apply; as with `border-top`, a value without a color draws in the text color. `none` removes the line. Unset, its color follows `--moss-color-border` and the dark palette. | — |
+| `--moss-recommended-articles-gap` | `recommended-articles-list` gap | — |
+| `--moss-recommended-article-padding-y` | `recommended-article` top and bottom padding | `--moss-space-xs` |
+| `--moss-recommended-article-hover-bg` | `recommended-article` background on hover | `--moss-color-primary-lighter` |
+| `--moss-recommended-article-title-color` | `recommended-article-title` color | `--moss-color-primary` |
+| `--moss-recommended-article-title-size` | `recommended-article-title` font size | `--moss-font-size-md` |
+| `--moss-recommended-article-meta-color` | `recommended-article-meta` color | `--moss-color-text-tertiary` |
+| `--moss-recommended-article-meta-size` | `recommended-article-meta` font size | `--moss-font-size-sm` |
+
+**Messages, feedback and cards**
+
+| Variable | Sets | Falls back to |
+|----------|------|---------------|
+| `--moss-user-message-bg` | `user-message` background | `--moss-color-user-message` |
+| `--moss-user-message-color` | `user-message` text color | `--moss-color-user-message-text` |
+| `--moss-assistant-message-bg` | `assistant-message` background | `--moss-color-assistant-message` |
+| `--moss-assistant-message-color` | `assistant-message` text color | `--moss-color-text` |
+| `--moss-message-radius` | Both bubbles' corner radius | `--moss-radius-xl` |
+| `--moss-message-padding` | Both bubbles' padding | `--moss-space-set2` |
+| `--moss-message-font-size` | Both bubbles' font size | `--moss-font-size-sm` |
+| `--moss-message-line-height` | Both bubbles' line height | `--moss-line-height-sm` |
+| `--moss-message-link-color` | Links in answers | `--moss-color-primary` |
+| `--moss-start-guide-button-bg` | `start-guide-button` background | `--moss-color-action` |
+| `--moss-start-guide-button-color` | `start-guide-button` text color | `--moss-color-on-primary` |
+| `--moss-start-guide-button-hover-bg` | `start-guide-button` background on hover | `--moss-color-action-hover`, then `--moss-start-guide-button-bg` |
+| `--moss-feedback-button-color` | `feedback-button` color | `--moss-color-text-tertiary` |
+| `--moss-feedback-button-active-color` | The chosen 👍 color | `--moss-color-primary` |
+| `--moss-feedback-button-negative-color` | The chosen 👎 color | `--moss-color-error` |
+| `--moss-card-bg` | `card` background | `--moss-color-surface` |
+| `--moss-card-border-color` | `card` border color | `--moss-color-border` |
+| `--moss-card-radius` | `card` corner radius | `--moss-radius-md` |
+| `--moss-card-color` | `card` text color | `--moss-color-text` |
+
+**Activity steps**
+
+| Variable | Sets | Falls back to |
+|----------|------|---------------|
+| `--moss-activity-bg` | `activity-loader` and `activity-summary` background | `--moss-color-assistant-message` |
+| `--moss-activity-border-color` | Their border color | `--moss-color-border` |
+| `--moss-activity-radius` | Their corner radius | `--moss-radius-md` |
+| `--moss-activity-color` | Their text color, and `activity-step-text` and `activity-summary-title` | `--moss-color-text` |
+| `--moss-activity-step-icon-color` | `activity-step-icon` color | — |
+
+**Input bar**
+
+| Variable | Sets | Falls back to |
+|----------|------|---------------|
+| `--moss-composer-bg` | `composer` background | `--moss-color-input-area-bg` |
+| `--moss-input-band-bg` | `input-band` background | `--moss-color-input-area-bg` |
+| `--moss-input-band-padding-y` | `input-band` top and bottom padding | `--moss-space-xs` |
+| `--moss-input-band-padding-x` | `input-band` left and right padding | `--moss-space-sm` |
+| `--moss-input-pill-bg` | `input-pill` background, also while locked | — |
+| `--moss-input-pill-border-color` | `input-pill` border color | `--moss-color-primary-border` |
+| `--moss-input-pill-focus-border-color` | `input-pill` border color while the input has focus | `--moss-input-pill-border-color`, then `--moss-color-primary-border` |
+| `--moss-input-pill-locked-border-color` | `input-pill` border color while locked | — |
+| `--moss-input-pill-radius` | `input-pill` corner radius | `--moss-radius-xl` |
+| `--moss-input-pill-padding` | `input-pill` padding | — |
+| `--moss-input-pill-padding-y` | `input-pill` top and bottom padding, keeping the sides | — |
+| `--moss-input-color` | `input` text color | `--moss-color-text-secondary` |
+| `--moss-input-font-size` | `input` font size | `--moss-font-size-sm` |
+| `--moss-input-line-height` | `input` line height, a length. The send button is aligned from it. | `--moss-line-height-sm` |
+| `--moss-input-padding-y` | `input` top and bottom padding | — |
+| `--moss-input-placeholder-color` | The placeholder's color | `--moss-color-text-tertiary` |
+| `--moss-input-locked-placeholder-color` | The placeholder's color while locked | — |
+| `--moss-send-button-size` | `send-button` width and height, and the attach button's in the pill | — |
+| `--moss-send-button-bg` | `send-button` background | `--moss-color-primary` |
+| `--moss-send-button-color` | `send-button` icon color | `--moss-color-on-primary` |
+| `--moss-send-button-locked-bg` | `send-button` background while locked | — |
+| `--moss-next-button-bg` | `next-button` background | `--moss-color-action` |
+| `--moss-next-button-color` | `next-button` text color | `--moss-color-on-primary` |
+| `--moss-next-button-hover-bg` | `next-button` background on hover | `--moss-color-action-hover`, then `--moss-next-button-bg` |
+
+"Locked" is while a support ticket card holds the input (`input-locked`).
+
+**Footer**
+
+| Variable | Sets | Falls back to |
+|----------|------|---------------|
+| `--moss-footer-padding-y` | `footer` top and bottom padding | `--moss-space-xs` |
+| `--moss-footer-padding-x` | `footer` left and right padding | `--moss-space-xs` |
+| `--moss-footer-gap` | `footer` gap | `--moss-space-xs` |
+| `--moss-footer-bg` | `footer` background | `--moss-color-surface` |
+| `--moss-footer-border-color` | `footer` top border color | `--moss-color-border` |
+| `--moss-footer-link-color` | `footer-link` color | `--moss-color-text-tertiary` |
+| `--moss-footer-link-size` | `footer-link` font size | `--moss-font-size-sm` |
+| `--moss-footer-link-hover-color` | `footer-link` color on hover | `--moss-footer-link-color`, then `--moss-color-text-tertiary` |
+| `--moss-footer-separator-color` | `footer-separator` fill, drawn at half opacity | `--moss-color-text-tertiary` |
+
+**Guide**
+
+| Variable | Sets | Falls back to |
+|----------|------|---------------|
+| `--moss-guide-bar-bg` | `guide-bar` background | `--moss-color-primary-lighter` |
+| `--moss-guide-bar-padding` | `guide-bar` padding | — |
+| `--moss-guide-step-number-bg` | `guide-step-number` background | `--moss-color-primary-light` |
+| `--moss-guide-step-number-color` | `guide-step-number` text color | `--moss-color-on-primary` |
+| `--moss-guide-step-title-color` | `guide-step-title` color | `--moss-color-text` |
+| `--moss-guide-progress-height` | `guide-progress` height | — |
+| `--moss-guide-progress-track` | `guide-progress` background | `--moss-color-surface` |
+| `--moss-guide-progress-fill` | `guide-progress-done` background | `--moss-color-primary` |
+| `--moss-guide-progress-current-fill` | `guide-progress-current` background | `--moss-color-primary-light` |
+| `--moss-guide-next-button-bg` | `guide-next-button` background | `--moss-color-action` |
+| `--moss-guide-next-button-color` | `guide-next-button` text color | `--moss-color-on-primary` |
+| `--moss-guide-next-button-hover-bg` | `guide-next-button` background on hover | `--moss-color-action-hover`, then `--moss-guide-next-button-bg` |
+| `--moss-guide-exit-confirm-bg` | `guide-exit-confirm` background | — |
+| `--moss-guide-finished-feedback-bg` | `guide-finished-feedback` background | `--moss-color-assistant-message` |
+| `--moss-guide-list-connector-done-color` | `guide-list-connector` color from a finished step, and the top of the gradient | `--moss-color-primary` |
+| `--moss-guide-list-connector-color` | `guide-list-connector` color from a step still to come, and the bottom of the gradient | `--moss-color-primary-light` |
+
+### Dark palette
+
+From 0.17.3, the widget can take its colors from a dark page. It does when all of these hold:
+
+- the `AgentProvider` option `followHostTheme` isn't `false`. It is `true` by default.
+- The CSS `color-scheme` property that applies at `.moss-host` includes `dark`, as with `:root { color-scheme: dark; }`. A `<meta name="color-scheme">` tag alone doesn't count: it leaves the property `normal`. With both `light` and `dark`, the system setting must be dark as well.
+- Your page sets both `--color-background-primary` and `--color-text-primary`, on `.moss-host` or `:root`. As with the `--moss-*` variables, an element of yours around the widget stops counting while the widget is moved into a dialog.
+
+The widget then reads these colors from your page:
+
+| Your page's variable | Widget colors |
+|----------------------|---------------|
+| `--color-background-primary` | The panel and header: `colors.modalBackground`, `colors.headerBackground` |
+| `--color-background-secondary` | The message bubbles, `colors.userMessage` and `colors.assistantMessage`, and the hover background of header buttons and language menu items |
+| `--color-background-input` | The input pill |
+| `--color-text-primary` | `colors.text.primary`, and text in the user's bubbles (`colors.userMessageText`) |
+| `--color-text-secondary` | `colors.text.secondary` |
+| `--color-text-placeholder` | `colors.text.tertiary` |
+| `--color-text-primary-inverse` | `colors.text.onPrimary` |
+| `--color-border` | `colors.border` |
+| `--color-info` | `colors.primary`, `colors.actionButton` |
+| `--color-info-hover` | `colors.actionButtonHover` |
+| `--color-info-highlight` | `colors.primaryLight` |
+| `--color-info-background` | `colors.primaryLighter`, `colors.inputAreaBackground` |
+| `--color-info-border` | `colors.primaryBorder` |
+| `--color-positive` | `colors.success` |
+| `--color-negative` | `colors.error` |
+
+- A color your page doesn't set keeps its configured value.
+- The dark palette wins over `appearance` and the dashboard. A `--moss-color-*` or area variable wins over it: set `--moss-color-surface` or `--moss-panel-bg` to change the panel in both light and dark.
+- Switching your page back to light brings back your configured colors, in an open widget too.
+- To keep your configured colors on a dark page, set `followHostTheme: false`.
+
 ### Rules and pitfalls
 
 - **Names are public API.** A rename keeps the old name beside the new one, on the same element, for at least one minor release, and the [changelog](/en/changelog) says so.
 - **Default values and the elements between parts are not API.** A change to a part's own padding, border or gap gets a "Style hooks" line in the changelog.
-- **The SDK never sets `!important` on a part's own properties.**
+- **The SDK never sets `!important` on a part's own properties**, except for the outlines [`debugParts`](#finding-a-part-on-screen) draws while it is on.
 - **A part rule overrides the widget's runtime styles too.** A rule that sets a property also fixes it against the widget's own changes to it, such as the hover tint on questions and header buttons, or the pill's focus border. Style `:hover` and `:focus-within` yourself.
-- **Don't restyle geometry the widget measures**: the panel's size and position, which dragging, resizing and stepping aside from a highlight set. With `chrome.inputBar` set (the pill input), if you change the input's `font-size`, also set [`chrome.inputBar.lineHeight`](#input-bar) to a length such as `'20px'`; the send button is aligned from it. Setting `chrome.inputBar` at all switches the widget to the pill input.
-- **Leave the widget's own layout properties alone.** In the pill input, the widget centers the 28 px send button on the input's last line by that size, and sizes the attach and Next buttons from the pill's padding and border, so a new size for `send-button`, or new padding or border widths on `input-pill`, puts them out of line. `position`, `overflow`, `display` and `pointer-events` on `panel`, `header`, `message-list` and `composer` drive dragging the window, scrolling the list and placing the language menu.
-- **Scope your rules with `.moss-host`.** An unscoped `::part()` rule, such as one written for another component on your page, also matches the widget. Anchor rules on `.moss-host` itself, not on an element of yours around the widget: `installModalDialogEscape()` can move the widget into an open `<dialog>`, out from under your element. See [Native modal dialogs](/en/sdk/advanced#native-modal-dialogs).
+- **A running animation wins over a part rule for the property it animates.** In the step list, the line under the current step (`guide-list-connector guide-list-transition`) pulses its `opacity`, so a part rule's `opacity` has no effect on it while it pulses. `animation: none` on the part stops the pulse, and then your `opacity` applies. Its other properties, such as `background` and `width`, take your rule while it pulses. The current step's `guide-list-badge` and the bar's `guide-progress-current` pulse their `opacity` the same way.
+- **Write your `::part()` rules outside `@layer`.** From 0.17.3, the widget applies CSS variables and the dark palette from a cascade layer. A `::part()` rule outside any layer wins over them; a rule inside one of your own layers can lose to them.
+- **Don't restyle geometry the widget measures**: the panel's size and position, which dragging, resizing and stepping aside from a highlight set. With `chrome.inputBar` set (the pill input), if you change the input's `font-size`, also set [`chrome.inputBar.lineHeight`](#input-bar) to a length such as `'20px'`; the send button is aligned from it. From 0.17.3, `--moss-input-font-size` and `--moss-input-line-height` (a length) do the same and keep the alignment. Setting `chrome.inputBar` at all switches the widget to the pill input.
+- **Leave the widget's own layout properties alone.** In the pill input, the widget centers the 28 px send button on the input's last line by that size, and sizes the attach and Next buttons from the pill's padding and border, so a new size for `send-button`, or new padding or border widths on `input-pill`, puts them out of line. From 0.17.3, `--moss-send-button-size` and `--moss-input-padding-y` change these sizes together. `position`, `overflow`, `display` and `pointer-events` on `panel`, `header`, `message-list` and `composer` drive dragging the window, scrolling the list and placing the language menu.
+- **Scope your rules with `.moss-host`.** An unscoped `::part()` rule, such as one written for another component on your page, also matches the widget. Anchor rules on `.moss-host` itself, and set CSS variables on `.moss-host` or `:root`, not on an element of yours around the widget: `installModalDialogEscape()` can move the widget into an open `<dialog>`, out from under your element. See [Native modal dialogs](/en/sdk/advanced#native-modal-dialogs).
 - **`::part()` selects the named element only.** Selectors into it, such as `.moss-host::part(header) span`, match nothing.
 
 ## Presets
@@ -451,6 +775,8 @@ The footer is a strip under the input with up to two links. It is off unless `en
 
 A `LinkConfig` is `{ label: string, url: string, icon?: ... }`. Links open in a new tab.
 
+From 0.17.3, `chrome.attachments: { position: 'footer' }` puts the attach button first in the footer row. See [Attachments](#attachments-beta).
+
 `icon` is `'external-link'`, `'ticket'`, `'none'`, or your own React element, such as an inline SVG, which is shown as decoration and hidden from screen readers. The help center icon follows its label; the ticket icon comes before it. Unset, the help center link shows "↗" and the ticket link shows no icon. An element can be set only in your code: an icon name saved in the dashboard replaces it.
 
 ```tsx
@@ -567,9 +893,24 @@ From 0.17.0. Beta: may change.
 
 | Key | Type | Default | What it does |
 |-----|------|---------|--------------|
-| `chrome.attachments` | `boolean` | `false` | `true` adds a paperclip button beside the input, and lets users drop files on the input |
+| `chrome.attachments` | `boolean \| { position? }` | `false` | `true`, or an object, adds a paperclip button where `position` says, and lets users drop files on the input bar, and with `'footer'` on the footer row |
+| `chrome.attachments.position` | `'composer' \| 'input' \| 'footer'` | `'composer'` | From 0.17.3. Where the button sits: in the input bar, left of the input; inside the input pill, before the send button; or first in the footer row, before the links |
 
-Users can attach PDF, PNG and JPEG files, up to 5 per message and 10 MB each. A file is uploaded to your Moss deployment's attachment storage and kept with the session. The model never reads it: only a step the user confirms, whose API action or MCP tool takes a file, receives it. Unset or `false`, there is no attach button and nothing is uploaded.
+```tsx
+appearance: {
+  chrome: {
+    attachments: { position: 'footer' },
+    footer: { enabled: true, helpCenter: { label: 'Help center', url: 'https://help.example.com' } },
+  },
+}
+```
+
+- `'input'` needs the pill input, `chrome.inputBar`. `'footer'` needs a footer with at least one link.
+- Without them, and for any other value, the button stays in the input bar, and a development build logs a warning. Moss doesn't add a footer just for the button. Any object turns attachments on, `{ enabled: false }` included, and a development build warns once about keys other than `position`. Set `false` to turn attachments off.
+- Wherever it sits, the button opens the same file picker, and is off while the chat is not connected, while Moss answers or while a ticket card holds the input. In the footer it shows only while the input bar does. Files dropped on the input bar attach in every position. With `'footer'`, files dropped anywhere on the footer row attach the same way, while the button is in it.
+- Its style hook is `attach-button`, plus `attach-in-input` or `attach-in-footer` in those positions. Inside the pill it takes the send button's size, which `--moss-send-button-size` sets for both.
+
+Users can attach PDF, PNG and JPEG files, up to 5 per message and 10 MB each. A file is uploaded to your Moss deployment's attachment storage as soon as the user picks or drops it, before the message is sent, and is kept with the session. Removing a file before sending doesn't delete the upload. The model never reads it: only a step the user confirms, whose API action or MCP tool takes a file, receives it. Unset or `false`, there is no attach button and nothing is uploaded.
 
 ## Zero state
 
@@ -693,6 +1034,14 @@ Without `unavailable`, a connection failure shows Moss's built-in error message.
 
 With the npm package, the fallback states saved under **Content > Suggested Content** in the dashboard are not applied. Set them in your code.
 
+## What's new in 0.17.3
+
+- [CSS variables](#css-variables): global `--moss-*` variables for the theme tokens, and area variables for one part's property
+- A [dark palette](#dark-palette) from your page's colors, and the `AgentProvider` option `followHostTheme`
+- The `AgentProvider` option [`debugParts`](#finding-a-part-on-screen), which shows each element's part name
+- New [part names](#part-names) for the messages, an answer before and after it is complete, related articles, the 👍 👎 row, cards, the input band, a locked input, the attach button, the language menu, the docked panel, recent chats, the finished guide and the step list's rows, badges and lines
+- `chrome.attachments.position`
+
 ## What's new in 0.17.1
 
 - [Style hooks](#style-hooks): restyle the widget with `.moss-host::part()` rules in your own CSS
@@ -720,7 +1069,13 @@ With the npm package, the fallback states saved under **Content > Suggested Cont
 Check that the key is at the right level (`chrome.title`, not `title`) and that `chrome.header` is set. Then check the dashboard: a saved **Branding** or **Theme** value wins over yours. See [When a setting doesn't show](#when-a-setting-doesnt-show).
 
 **Can I style the widget with my own CSS?**
-From 0.17.1, yes, through style hooks: `.moss-host::part(<name>)` rules in your stylesheet. Other selectors don't reach inside the widget's shadow root. On 0.17.0 and earlier, use `appearance`. `AssistantButton` and `FloatingActionBar` render in your page's DOM, so your CSS applies to them as usual. See [Style hooks](#style-hooks).
+From 0.17.1, yes, through style hooks: `.moss-host::part(<name>)` rules in your stylesheet. From 0.17.3, `--moss-*` CSS variables too. Other selectors don't reach inside the widget's shadow root. On 0.17.0 and earlier, use `appearance`. `AssistantButton` and `FloatingActionBar` render in your page's DOM, so your CSS applies to them as usual. See [Style hooks](#style-hooks).
+
+**How do I find the part name of an element?**
+From 0.17.3, set `debugParts: true` and point at the element: a label shows its selector. See [Finding a part on screen](#finding-a-part-on-screen).
+
+**Can the widget follow our dark mode?**
+From 0.17.3, yes, when your page sets `--color-background-primary` and `--color-text-primary` and its CSS `color-scheme` property is dark. See [Dark palette](#dark-palette).
 
 **How do I change the red outline on highlighted elements?**
 Set `appearance.colors.highlight` to a hex color.

@@ -114,6 +114,7 @@ SDK는 `apiUrl`, `jwt`, `getJwt`, `getBridgeCode`, `applicationId`를 `AgentProv
 |--------|------|---------|---------|------|
 | `appearance` | `'blue' \| 'purple' \| DeepPartial<MossAppearance>` | `'blue'` | 테마 프리셋, 또는 프리셋 위에 덮어쓸 값 | [외관](/ko/sdk/appearance) |
 | `pageKey` | `string` | — | 현재 페이지의 이름. 추천 콘텐츠의 변형을 고르는 데 쓰며, 이벤트에도 함께 실립니다 | [외관](/ko/sdk/appearance) |
+| `followHostTheme` | `boolean` | `true` | 0.17.3부터. CSS `color-scheme`이 다크이고 `--color-background-primary`와 `--color-text-primary`를 설정한 페이지에서 위젯이 페이지의 색상을 따릅니다. `false`이면 설정한 색상을 유지합니다 | [외관](/ko/sdk/appearance#다크-팔레트) |
 
 ### 콜백
 
@@ -130,6 +131,7 @@ SDK는 `apiUrl`, `jwt`, `getJwt`, `getBridgeCode`, `applicationId`를 `AgentProv
 |--------|------|---------|---------|------|
 | `logLevel` | `LogLevel` | `LogLevel.INFO` | 콘솔 로그의 양: `LogLevel.DEBUG`, `INFO`, `WARN`, `ERROR`, `SILENT`. 문자열이 아니라 enum을 넘기세요. `LogLevel`이 없는 CDN 스크립트에서는 숫자를 넘깁니다. `1`(debug)부터 `5`(silent)까지입니다 | [고급](/ko/sdk/advanced#디버그-모드) |
 | `debugMode` | `boolean` | `false` | 채팅 안에서 사용자에게 디버그 컨트롤을 보여 줍니다. 개발용으로만 쓰세요 | [고급](/ko/sdk/advanced#디버그-모드) |
+| `debugParts` | `boolean` | `false` | 0.17.3부터. 위젯에서 이름이 붙은 요소에 외곽선을 그리고, 포인터 아래 요소의 스타일 훅 선택자를 보여 줍니다. `debugMode`와 별개입니다. 개발용으로만 쓰세요 | [외관](/ko/sdk/appearance#화면에서-파트-찾기) |
 
 ### 0.17.0에서 제거된 옵션
 

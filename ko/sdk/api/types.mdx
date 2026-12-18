@@ -202,6 +202,7 @@ type MossSDKConfig = {
   // 외관
   appearance?: AppearanceInput;
   pageKey?: string;
+  followHostTheme?: boolean;                           // 0.17.3부터
 
   // 콜백
   onSupportTicket?: (handoff: SupportTicketHandoff) => Promise<SupportTicketOutcome>;
@@ -212,6 +213,7 @@ type MossSDKConfig = {
   // 진단
   logLevel?: LogLevel;
   debugMode?: boolean;
+  debugParts?: boolean;                                // 0.17.3부터
 } & (
   | { applicationId: string; applicationName?: string }
   | { applicationName: string; applicationId?: string }

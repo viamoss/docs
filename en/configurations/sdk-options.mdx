@@ -46,6 +46,7 @@ The SDK reads `apiUrl`, `jwt`, `getJwt`, `getBridgeCode` and `applicationId` onc
 - **`appearance`** sets colors, fonts, the chat window's layout and position, the header, footer, guide controls, start screen and fallback messages. See [Appearance](/en/sdk/appearance).
 - **`pageKey`** names the current page, such as `'billing-settings'`. Use it to show different suggested questions on different pages; events carry it too. See [Per page and per role](/en/sdk/appearance#per-page-and-per-role).
 - **`language`** fixes the widget's language to `'en'` or `'ko'` and hides the language menu. Leave it unset to let Moss detect the language. See [Language](/en/sdk/configuration#language).
+- **`followHostTheme`** (from 0.17.3, on by default) lets the widget take its colors from a page whose CSS `color-scheme` is dark and that sets `--color-background-primary` and `--color-text-primary`. Set it to `false` to keep your configured colors. See [Dark palette](/en/sdk/appearance#dark-palette).
 
 ## Control sessions and guides
 
@@ -80,6 +81,7 @@ The SDK reads `apiUrl`, `jwt`, `getJwt`, `getBridgeCode` and `applicationId` onc
 
 - **`logLevel`** sets how much the SDK logs to the console. It takes the `LogLevel` enum the SDK exports, not a string. With the CDN script, pass the enum's number: `1` (debug) to `5` (silent).
 - **`debugMode`** shows debug controls inside the chat. Never turn it on in production: every user sees them. It is never taken from the dashboard.
+- **`debugParts`** (from 0.17.3) outlines the widget's named elements and shows the style-hook selector of the one under the pointer, for writing CSS. Every user sees the outlines, so leave it off in production. See [Finding a part on screen](/en/sdk/appearance#finding-a-part-on-screen).
 
 ```tsx
 import { AgentProvider, AssistantButton, LogLevel } from '@viamoss/moss-sdk';
