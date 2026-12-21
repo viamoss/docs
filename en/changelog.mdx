@@ -7,7 +7,35 @@ icon: "clock-rotate-left"
 # Changelog
 
 Notable customer-visible changes to the Moss SDK (`@viamoss/moss-sdk`) and the
-Moss dashboard. From v0.13.0, the SDK version tracks the Moss platform version.
+Moss dashboard. The SDK usually follows the platform version. A platform-only patch may leave the SDK version unchanged.
+
+## 0.17.3 — 2026-12-17
+
+### Added
+
+- Search a knowledge base by page title or URL in the dashboard, including pages beyond the first 50 results. The search covers titles and URLs only.
+- Use [widget appearance settings](/en/sdk/appearance) to style assistant replies, related articles, guide steps and the attachment button. Enable `debugParts` during development to see the names of CSS Shadow Parts.
+
+### Changed
+
+- **Review your refresh schedules before upgrading.** Scheduled refreshes now run as configured. Website and URL list refreshes use Firecrawl credits per page. Document360 and Intercom refreshes count toward the provider's API limits.
+- Open support conversations check for new replies three seconds after a successful refresh. Checks pause while the tab is hidden. You can retry a failed reply without losing your next draft.
+- SDK 0.17.3 requires React 18 or 19 and a matching React DOM version. Existing SDK 0.17.1 installations can continue using their current attachment flow.
+
+### Fixed
+
+- Website sources check the start page even if the sitemap omits it. Crawl rules still apply. A failed page can keep its previous searchable version while other pages are indexed. A late completion message from a previous job no longer interrupts a refresh.
+- **Start guide** appears more reliably when an answer offers guidance. Numbered steps retain their instructions. Closing chat clears lingering highlights, and the widget respects the configured highlight color even when it loads late.
+
+### Security
+
+- Self-hosted images update the backend and worker's embedded OpenSSL and Pinecone serializer, Chrome in the worker, Next.js in both dashboards and Node.js in the worker and dashboards. No database migration is required.
+
+## 0.17.2 — 2026-12-04
+
+### Security
+
+- The four self-hosted images update the operating system's OpenSSL to 4.0.4. Upgrade the images and Helm chart together. No database or configuration changes are required. The SDK remains at 0.17.1.
 
 ## 0.17.1 — 2026-11-30
 
