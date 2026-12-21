@@ -9,6 +9,15 @@ icon: "clock-rotate-left"
 Notable customer-visible changes to the Moss SDK (`@viamoss/moss-sdk`) and the
 Moss dashboard. The SDK usually follows the platform version. A platform-only patch may leave the SDK version unchanged.
 
+## 0.17.4 — 2026-12-21
+
+### Security
+
+- The worker and both dashboard images update Node.js to 26.15.1, which fixes CVE-2026-143945.
+- The four self-hosted images update Wolfi glibc to 2.44-r38, which includes the fix for CVE-2026-146837.
+- The backend and worker images update the Python Zstandard package to 0.26.0. The worker image also updates Chrome for Testing to 159.0.8154.112.
+- Upgrade the images and Helm chart together. No database or configuration changes are required. The SDK remains at 0.17.3.
+
 ## 0.17.3 — 2026-12-17
 
 ### Added
