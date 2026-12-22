@@ -21,7 +21,32 @@ The Configure pages are for admins only. Everything on this page applies to one 
 
 ## Document360
 
-The **Document360** card stores the credentials Moss uses to import your Document360 articles. Enter an **API token**: a v2 API token with GET permission on Project Versions, Categories and Articles, or, from 0.17.0, an enhanced (v3) API key, which needs the Draft writer or Editor content role with access to the workspaces you import. Choose the **Host** (Default, US, or a custom `apihub.<region>.document360.io`). Click **Save**, then **Test connection**. Then add the articles as a source under **Content > Knowledge Base**; how sources import and refresh is covered in [Knowledge base](/en/dashboard/knowledge-base).
+The **Document360** card stores the Document360 projects Moss imports your articles from. From 0.17.5, an application can hold several projects, for example a help center and an API reference, each with its own key and host. Each Document360 source in the knowledge base uses one of them. Earlier versions hold one project, and its card has **Clear** instead of **Remove**. An existing Document360 connection becomes the first project, named **Document360**, and its sources keep using it.
+
+### Add a project
+
+1. Open **Configure > Integrations > Document360**. The page shows one card per project. With no project saved yet, it shows one empty card, named **Document360**.
+2. Enter a **Name**. The first card is already filled in with `Document360`. The name is required, at most 80 characters, and must differ from the names of the application's other projects, ignoring case. The name labels the project when you add content.
+3. Enter an **API token**: a v2 API token with GET permission on Project Versions, Categories and Articles, or, from 0.17.0, an enhanced (v3) API key, which needs the Draft writer or Editor content role with access to the workspaces you import. The help under the field appears on the first card only.
+4. Choose the **Host** (Default, US, or a custom `apihub.<region>.document360.io`).
+5. Click **Save**, then **Test connection**. It reports how many project versions the key can see.
+
+To add another project, click **Add another project** under the last card. It opens an empty card with **Cancel** and **Save**; fill it in as above.
+
+Then add the articles as a source under **Content > Knowledge Base**; how sources import and refresh is covered in [Knowledge base](/en/dashboard/knowledge-base).
+
+### Change or remove a project
+
+Each saved project's card has **Name**, **API token**, **Host**, **Test connection**, **Remove** and **Save**. To rename a project or replace its key or host, change the field and click **Save**. Leave **API token** blank to keep the saved key. Sources keep their project when you change it, and use the new key and host from their next run.
+
+When you save a new key or host for a project that has sources, Moss checks the key against those sources and shows a warning under **Test connection** if any of them would stop updating:
+
+- If Document360 refuses the key: `Document360 refused this key. This project's sources will stop updating.`
+- Otherwise, one line for each source whose project version the key can't see: `The source "<name>" will stop updating: this key can't see its project version.` After three sources, the rest are counted, for example `and 2 more`.
+
+If the check itself can't finish, for example because Document360 doesn't respond, no warning appears. Use **Test connection** to confirm the key.
+
+**Remove** asks you to confirm (for example "Remove Help center?", button **Remove project**), then deletes the project's stored API token and host. A project that a knowledge source still uses can't be removed: the dialog shows "This Document360 project is still used by knowledge sources. Delete those sources first." and lists those sources. Delete them under **Content > Knowledge Base** first, or keep the project.
 
 ## Intercom
 
@@ -358,4 +383,7 @@ Every ticket Moss drafts carries the tag `moss-created`. Add a [session referenc
 Connect the server on the [MCP server](#mcp-server) card, choose **Session bridge** if each user must act as themselves and pass `getBridgeCode` from your page, then allow the tools in a published procedure and turn on **Live calls**.
 
 **Which Document360 keys does Moss accept?**
-A v2 API token, or, from 0.17.0, an enhanced (v3) API key. See [Document360](#document360).
+A v2 API token, or, from 0.17.0, an enhanced (v3) API key. Each project on the Document360 card has its own key. See [Document360](#document360).
+
+**Can one application import from several Document360 projects?**
+Yes, from 0.17.5. Add each project on the Document360 card with **Add another project**, then choose a version under its project's name in **Add Content > Document360**. Each source keeps the project it was imported with. See [Add a project](#add-a-project).

@@ -76,7 +76,7 @@ From 0.17.0, the bundle also carries the Theme, Session Behavior, the Session Re
 | The **Model** choice under **Configure > Behavior** | The target uses its default model until you choose one. |
 | JWT signing keys | Create or register a key under **Configure > Security**. |
 | API log access key | Generate a new one under **Configure > Security**, if your tools read API logs. |
-| Document360 and Intercom credentials, and Intercom's handoff team and attributes | Connect them again under **Configure > Integrations**. |
+| Every Document360 project (name, key and host), Intercom credentials, and Intercom's handoff team and attributes | Under **Configure > Integrations**, add each Document360 project again and connect Intercom again. |
 | MCP server connection | Connect the target's MCP server. Procedures that use its tools keep the tool names and work once that server lists them. |
 | Credentials of API and Zendesk connections | Re-enter them, then turn the connections on. |
 | **Collect detailed API logs** and **Automatic deletion** | Both start off. Turn them on under **Configure > Data & privacy** if you need them. |
@@ -98,7 +98,7 @@ Work through this list on the target before you send real users to it.
 3. **Token claims.** Check **Required Issuer (iss)** and **Required Audience (aud)**. The report lists them even when blank, because a blank value accepts any issuer or audience.
 4. **Allowed domains.** Replace the source's domains with the target's.
 5. **Other values to check.** Go through **Check these values** in the report: API connection base URLs, the Zendesk subdomain, footer and article links, and the **DOM Target Selector** and **Log Level** values.
-6. **Connections.** Under **Configure > Integrations**, re-enter credentials for each Custom API connection and Zendesk, connect Document360, Intercom and the MCP server again, and turn the connections on.
+6. **Connections.** Under **Configure > Integrations**, re-enter credentials for each Custom API connection and Zendesk, add each Document360 project again, connect Intercom and the MCP server again, and turn the connections on.
 7. **Knowledge Base.** Add your sources and wait for them to sync.
 8. **Model.** Under **Configure > Behavior > Model**, choose the model, if the target offers a choice.
 9. **Procedures and monitors.** Publish the procedures and turn on the monitors you want live, unless you kept their states.

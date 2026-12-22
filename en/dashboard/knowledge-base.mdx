@@ -12,7 +12,7 @@ Open it from the sidebar: **Content > Knowledge Base**, then **Add Content**.
 A knowledge source gives the assistant text to answer from. It never lets the assistant call your API or act in your product, even when the content is API documentation. To let the assistant take actions, connect the API or tool under [Integrations](/en/dashboard/integrations) and use it from a [procedure](/en/dashboard/procedures).
 </Note>
 
-Admins and members can both add, refresh, turn off and delete sources.
+Admins and members can both add, refresh, turn off and delete sources, except that only admins can add Document360 and Intercom sources.
 
 ## Add content
 
@@ -23,7 +23,7 @@ Admins and members can both add, refresh, turn off and delete sources.
 | **Crawl Website** | A public documentation or help site | **Base URL** (required), **Source Name**, **Description**, **Sitemap URL (optional)** | **Start Crawling** |
 | **URL List** | A fixed set of public pages | **URLs (one per line)**, or **Or upload .txt/.csv** to fill the box | **Start Import** |
 | **Markdown** | Content a crawler cannot read, or content you write for the assistant | One or more `.md`, `.mdx` or `.txt` files, or **Select Folder** | **Upload & Process** |
-| **Document360** | A Document360 knowledge base | **Project Version**, **Language**, **Include drafts**, **Source Name** | **Start Import** |
+| **Document360** | A Document360 knowledge base, from any of the application's Document360 projects | **Project Version** (listed under each project's name when there are several projects), **Language**, **Include drafts**, **Source Name** | **Start Import** |
 | **Intercom** | An Intercom Help Center | **Languages**, **Collections**, **Include drafts**, **Source Name** | **Start Import** |
 
 When you leave **Source Name** empty, Moss names the source after the website's host name (Crawl Website and URL List) or the first file's title (Markdown).
@@ -69,14 +69,22 @@ If Moss saves the files but cannot start processing, you see "Content saved, but
 
 ### Document360
 
-Connect Document360 first under **Configure > Integrations > Document360** (see [Integrations](/en/dashboard/integrations)). Until you do, the tab shows "Document360 is not configured for this application."
+Connect Document360 first under **Configure > Integrations > Document360** (see [Integrations](/en/dashboard/integrations#document360)). Until you do, the tab shows "Document360 is not configured for this application." Only admins can add a Document360 source, because listing project versions needs the admin role.
 
 From 0.17.0, Moss accepts either kind of Document360 credential:
 
 - an enhanced (v3) API key, which needs the Draft writer or Editor content role with access to the workspaces you import;
 - a v2 API token, which needs GET permission on Project Versions, Categories and Articles.
 
-Moss only reads from Document360. Each source imports one project version (a workspace, with a v3 key) in one language. To import several languages, add one source per language. **Include drafts** also imports articles that are still drafts.
+Moss only reads from Document360. Each source imports one project version (a workspace, with a v3 key) in one language. To import several languages, add one source per language. **Include drafts** also imports articles that are still drafts. Moss suggests a **Source Name** from the version and language, such as `v1-api (en)`, until you type your own.
+
+From 0.17.5, an application can hold several Document360 projects. With one project, **Project Version** lists that project's versions. With two or more:
+
+- **Project Version** lists the versions under each project's name. Once you choose one, the field shows the project's name in front of it, for example `API reference: v1-api`, followed by the version's type if Document360 returns one, and the suggested **Source Name** starts with the project's name: `API reference: v1-api (en)`.
+- A project whose versions can't be loaded shows its error in its own group, and the other projects stay usable. If no project's versions load, the tab shows each project's error.
+- Admins see each Document360 source's project name under its title in the source list, and under the source's name at the top of its page. Members don't see project names.
+
+Each source keeps the project it was imported with: **Refresh**, automatic refresh, **Re-crawl** and **Retry failed pages** use that project's key and host. To import the same content with another project, add it as a new source and delete the old one. If a source's project no longer exists, **Refresh**, **Re-crawl** and **Retry failed pages** fail with "This Document360 project does not exist. It may have been removed."; import the content again with another project. If the key was cleared in an earlier version, these actions fail with "Document360 credentials are not configured for this application." until you add a project; those sources then use the first project you add.
 
 ### Intercom
 
@@ -153,7 +161,7 @@ Each source has a refresh button in its header. Its label depends on the type:
 | Website | **Refresh** | Runs the whole crawl again, including the page search |
 | URL list | **Refresh URLs** | Fetches the same URLs again |
 | Markdown | **Reprocess Markdown** | Processes the pages already stored again. It does not read new files |
-| Document360, Intercom | **Refresh** | Pulls the articles from the platform again |
+| Document360, Intercom | **Refresh** | Pulls the articles from the platform again. A Document360 source uses the project it was imported with |
 
 A refresh builds a **new version** of the source next to the current one:
 
@@ -172,7 +180,7 @@ The toast "Refresh started. The new source version is selected." means the dashb
 
 ### Update one page
 
-- **Website, URL-list, Document360 and Intercom pages**: open the page and select **Re-crawl**. Moss clears that page and processes it again from the source. The rest of the source is untouched.
+- **Website, URL-list, Document360 and Intercom pages**: open the page and select **Re-crawl**. Moss clears that page and processes it again from the source. The rest of the source is untouched. A Document360 page is fetched with its source's project.
 - **Markdown pages**: open the page, select **Edit Content**, change the text and select **Save & Re-index**.
 - **Delete** removes one page from the knowledge base.
 
@@ -222,7 +230,7 @@ Knowledge sources are not part of an application export. After you [import an ap
 
 ## Errors and what to do
 
-Messages appear under the source header (for the whole source) or on a failed page.
+Messages appear under the source header (for the whole source) or on a failed page. Messages about saving or removing a Document360 project appear on **Configure > Integrations > Document360**.
 
 | Message | What to do |
 |---|---|
@@ -234,10 +242,15 @@ Messages appear under the source header (for the whole source) or on a failed pa
 | "This page no longer exists at the source URL." | Remove the page, or refresh the source. |
 | "Access to this page was denied by the source site." | The page needs a login. Upload it as Markdown. |
 | "The source site took too long to respond. We'll retry automatically." and other "We'll retry automatically" messages | Wait, then use **Retry failed pages** if pages stay failed. |
-| "Document360 API token is invalid or expired." | Enter the token again under **Configure > Integrations > Document360**. |
+| "Document360 API token is invalid or expired." | Enter the token again on the card of the source's project under **Configure > Integrations > Document360**. |
 | "Document360 credentials lack read access. …" | Give the key the content role, or the token the GET permissions, listed in [Document360](#document360). |
-| "Stored Document360 credentials cannot be decrypted …" | Enter the token again under **Configure > Integrations > Document360**. |
-| "The Document360 host must be a Document360 API host …" | Enter a host such as `apihub.document360.io` or `apihub.us.document360.io`, with no `https://`, port or path. |
+| "Stored Document360 credentials cannot be decrypted …" | Enter the token again on the card of the source's project under **Configure > Integrations > Document360**. |
+| "The Document360 host must be a Document360 API host …" | On the project's card, enter a host such as `apihub.document360.io` or `apihub.us.document360.io`, with no `https://`, port or path. |
+| "This Document360 project does not exist. It may have been removed." | The project is no longer on the Document360 card. For a source, import the content again as a new source with another project, then delete the old source. In **Add Content**, the list of versions reloads: choose a version again. |
+| "The Document360 project name must be 1 to 80 characters long." | Enter a **Name** of 1 to 80 characters. |
+| "Another Document360 project of this application already has this name. Choose a different name." | Project names must differ within an application, ignoring case. Enter another **Name**. |
+| "This Document360 project is still used by knowledge sources. Delete those sources first." | The dialog lists the sources that use the project. Delete them under **Content > Knowledge Base**, then remove the project, or keep it. |
+| "The Document360 project could not be saved because the request was not in the expected form. Reload the page and try again." | Reload the page and save the project again. |
 | "Intercom access token is invalid or expired." or "… cannot be decrypted …" | Enter the token again under **Configure > Integrations > Intercom**. |
 | "Intercom access token lacks read access to Help Center articles and collections." | Grant the token that access, then enter it again. |
 | "Article no longer exists in Document360 and was skipped." (or Intercom) | Nothing to do. The article was deleted at the source. |
@@ -248,7 +261,7 @@ Messages appear under the source header (for the whole source) or on a failed pa
 
 ## Self-hosted installs: network for website sources
 
-Every source needs the worker to reach your model providers, object storage and vector index; [Network](/en/self-hosting/network) lists those. Document360 and Intercom sources also need their platform's API hosts. Website and URL-list sources also need the following, all from the **worker**:
+Every source needs the worker to reach your model providers, object storage and vector index; [Network](/en/self-hosting/network) lists those. Document360 and Intercom sources also need their platform's API hosts; for Document360, the host of every project the application holds. Website and URL-list sources also need the following, all from the **worker**:
 
 - **Your site.** The worker opens the start page in a headless browser, reads `robots.txt` and sitemaps, and follows links. That browser also loads the resources the pages pull in, such as scripts, fonts and CDN files.
 - **Firecrawl.** The worker fetches each page's content through Firecrawl, a hosted scraping service at `api.firecrawl.dev`. Set `FIRECRAWL_API_KEY` on the worker and allow egress to `api.firecrawl.dev`. Firecrawl fetches the page from its own servers, so the page must be reachable from the public internet, and the page content passes through Firecrawl. There is no self-hosted alternative. Without the key, the collect step fails and no pages are imported.
@@ -280,6 +293,10 @@ Moss reads the page as it loads and doesn't click. Upload that content as Markdo
 ### Which Document360 keys does Moss accept?
 
 From 0.17.0, an enhanced (v3) API key with the Draft writer or Editor content role, or a v2 API token with GET permission on Project Versions, Categories and Articles. Earlier versions accept v2 tokens only.
+
+### Can we import from more than one Document360 project?
+
+Yes, from 0.17.5. Add each project under **Configure > Integrations > Document360**, then choose a version under its project's name in **Add Content > Document360**. Each source keeps the project it was imported with. See [Document360](#document360).
 
 ### Does a refresh take our content offline?
 

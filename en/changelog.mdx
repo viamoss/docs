@@ -9,6 +9,25 @@ icon: "clock-rotate-left"
 Notable customer-visible changes to the Moss SDK (`@viamoss/moss-sdk`) and the
 Moss dashboard. The SDK usually follows the platform version. A platform-only patch may leave the SDK version unchanged.
 
+## 0.17.5 — 2026-12-22
+
+### Added
+
+- Connect several Document360 projects to one application, for example a help center and an API reference, each with its own name, key and host, and choose the project's version when you add content. Each source keeps the project it was imported with. An existing Document360 connection becomes the first project, named **Document360**. With two or more projects, admins see each source's project name in the knowledge base. See [Integrations](/en/dashboard/integrations#document360).
+- When you save a new key or host for a Document360 project, the dashboard warns if Document360 refuses the key, or names the project's sources that will stop updating because the key can't see their version.
+- The audit log records Document360 project changes as `document360.connection.create`, `document360.connection.update` and `document360.connection.delete`.
+
+### Fixed
+
+- Document360 sources import articles whose text nearly matches another article's, such as the endpoint pages of an API reference. Refresh existing Document360 sources to add the articles that were skipped. Articles with identical text are still treated as duplicates. Other source types are unchanged.
+- A settings change that was refused, for example because a value was invalid, could get no response, and later changes to the same application could then wait without a response. Both now get a response.
+- Long source names in the knowledge base list are shortened to fit, and the list scrolls.
+
+### Security
+
+- Validation errors (`422`) no longer include `input` (the value that failed; for a missing field, the whole object around it) or `ctx`, so a request that carried a token no longer gets it back there. Each error has `type`, `loc` and `msg`. A validator's message that quotes a value from the request, or is about a field that holds a secret, is replaced with a fixed one. If your code reads `input` or `ctx`, update it before upgrading. For the exceptions, see [Data protection](/en/security/data-protection#input-validation).
+- Upgrade the images and Helm chart together. No database or configuration changes are required. The SDK remains at 0.17.3. If you roll back to 0.17.4 after adding a second Document360 project, 0.17.4 refreshes every Document360 source with the first project's key and host.
+
 ## 0.17.4 — 2026-12-21
 
 ### Security

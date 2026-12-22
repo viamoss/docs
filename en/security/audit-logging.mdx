@@ -49,7 +49,7 @@ The values of credential fields, such as tokens and passwords, appear as `[REDAC
 | Keys | `jwt_key.create`, `jwt_key.rotate`, `jwt_key.revoke`, `traffic_api_key.generate`, `traffic_api_key.revoke`, `audit_read_key.generate`, `audit_read_key.revoke` |
 | Interactive element whitelist | `whitelist_rule.create`, `whitelist_rule.update`, `whitelist_rule.delete`, `whitelist.config.update` |
 | Knowledge base | `kb.source.*`, `kb.page.*`, `kb.markdown.upload`, `kb.ingestion.*` |
-| Integrations | `document360.credentials.set`, `document360.credentials.clear`, and from 0.17.0 `intercom.*` |
+| Integrations | `document360.credentials.set`, `document360.credentials.clear`, from 0.17.0 `intercom.*`, and from 0.17.5 `document360.connection.create`, `document360.connection.update` and `document360.connection.delete` for adding, changing and removing a Document360 project. Their metadata holds the project's ID and, for a change, the names of the fields that changed, never the key. `document360.credentials.set` and `document360.credentials.clear` record API requests that set or clear the key and host of the application's first Document360 project; from 0.17.5, the dashboard does not use them. |
 | Procedures and reviews | `session.evaluate`, `session.message.evaluate`, and from 0.17.0 `procedure.delete` |
 | User data | `user.metadata.delete`, `data.deletion_request.create`, and from 0.17.0 `data.deletion_request.retry` and `data.deletion_request.execute` |
 | Data & privacy (from 0.17.0) | `data.retention.update`, `data.retention.run` (an automatic deletion run), `data.retention.operator_update` (a change by your Moss administrator), `traffic_logging_config.update` (API log recording turned on or off) |
