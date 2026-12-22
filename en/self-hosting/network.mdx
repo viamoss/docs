@@ -28,7 +28,7 @@ never contacted.
 | `login.microsoftonline.com` | Both backends | With Azure OpenAI on workload identity | Depends on your network |
 | Firecrawl, `api.firecrawl.dev` | Worker | Website sources | No |
 | The websites you add as sources | Worker | Website sources | Public sites only, unless allowlisted |
-| Document360 API | Worker, `dashboard-backend` | Document360 sources | No |
+| Document360 API, each project's host | Worker, `dashboard-backend` | Document360 sources | No |
 | Intercom API | Worker, both backends | Intercom sources and the Intercom integration, both from 0.17.0 | No |
 | Zendesk, `<subdomain>.zendesk.com` | `dashboard-backend`; `sdk-backend` too in Direct filing mode | The Zendesk integration | No |
 | Your API action hosts, and MCP servers (from 0.17.0) | `sdk-backend`, `dashboard-backend` | Procedures that call them | No: public addresses only |
@@ -108,12 +108,15 @@ endpoint.
 |---|---|
 | Website | It opens the site in a headless Chromium browser to find pages, reading `robots.txt` and sitemaps, then sends each page's address to Firecrawl (`api.firecrawl.dev`, with `FIRECRAWL_API_KEY`), which fetches and returns the page. Chromium also loads whatever the site's pages load, such as scripts and fonts. |
 | Markdown upload | Nothing apart from the images below: the files come from the dashboard. |
-| Document360 | Your Document360 API host, which must be under `document360.io` or `document360.com`, such as `apihub.document360.io`. |
+| Document360 | The API host of each Document360 project an admin adds, which must be under `document360.io` or `document360.com`, such as `apihub.document360.io` or `apihub.us.document360.io`. From 0.17.5, an application can hold several projects on different hosts, so an egress allowlist needs every project's host. |
 | Intercom (from 0.17.0) | Your region's Intercom API host: `api.intercom.io`, `api.eu.intercom.io` or `api.au.intercom.io`. |
 | Any type | Every image a page links to, which the worker copies into object storage. |
 
-`dashboard-backend` also calls the Document360 and Intercom APIs, to check
-credentials when an admin saves them and to list Intercom collections.
+`dashboard-backend` also calls each Document360 project's host, when an admin
+clicks **Test connection** or saves a new key or host for a project that has
+sources, and when **Add Content** lists project versions. It calls the Intercom
+API to check credentials when an admin saves them and to list Intercom
+collections.
 `sdk-backend` calls the Intercom API when an application uses the Intercom
 integration. Both Intercom features are new in 0.17.0.
 
@@ -124,7 +127,7 @@ need Firecrawl or `FIRECRAWL_API_KEY`.
 
 From 0.16.22, the worker's own fetches of addresses that come from content
 reach public addresses only. That covers images, `robots.txt`, sitemaps, a
-website source's start address, and the Document360 host. A private,
+website source's start address, and each Document360 project's host. A private,
 loopback or link-local address is refused: a refused image is recorded as
 failed and keeps its original address, and a refused start address or
 Document360 host fails the job.

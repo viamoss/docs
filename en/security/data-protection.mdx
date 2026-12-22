@@ -395,7 +395,7 @@ The list is not authentication. It relies on headers that browsers send, so it d
 
 ## Input Validation
 
-API request bodies and parameters are checked against typed schemas before Moss acts on them. A request with a missing or invalid field is refused with `422`, listing each problem:
+API request bodies and parameters are checked against typed schemas before Moss acts on them. A request with a missing or invalid field is refused with `422`, listing each problem with its kind (`type`), its place in the request (`loc`) and a message (`msg`):
 
 ```json
 {
@@ -403,12 +403,13 @@ API request bodies and parameters are checked against typed schemas before Moss 
     {
       "type": "missing",
       "loc": ["body", "user_id"],
-      "msg": "Field required",
-      "input": {}
+      "msg": "Field required"
     }
   ]
 }
 ```
+
+From 0.17.5, the response leaves out `input` and `ctx`, which returned the values sent. `loc` can name fields and keys, never values. Messages built from the schema alone, such as `Field required`, are kept. Any other message is replaced with a fixed one, such as `Value is not valid`, when it quotes a value from the request or belongs to a field named like a token, key, secret or password. Earlier versions also return `input`, the value that failed (for a missing field, the whole object around it), and for some errors `ctx`. A validator's message can still quote a value shorter than four characters, one of the API's own option names, or part of a value in a field whose name doesn't suggest a secret.
 
 On the SDK's endpoints the body also carries `problem` and `reference` fields, which the SDK uses to show the error.
 

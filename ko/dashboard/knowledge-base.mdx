@@ -12,7 +12,7 @@ icon: "book-open"
 지식 소스는 어시스턴트가 답변에 쓸 텍스트만 제공합니다. 내용이 API 문서라 해도 어시스턴트가 API를 호출하거나 제품 안에서 동작을 실행하게 되지는 않습니다. 어시스턴트가 동작을 실행하게 하려면 [연동](/ko/dashboard/integrations)에서 API나 도구를 연결하고 [프로시저](/ko/dashboard/procedures)에서 사용하세요.
 </Note>
 
-관리자와 멤버 모두 소스를 추가하고, 새로고침하고, 끄고, 삭제할 수 있습니다.
+관리자와 멤버 모두 소스를 추가하고, 새로고침하고, 끄고, 삭제할 수 있습니다. 단, Document360과 Intercom 소스는 관리자만 추가할 수 있습니다.
 
 ## 콘텐츠 추가
 
@@ -23,7 +23,7 @@ icon: "book-open"
 | **Crawl Website** | 공개된 문서 사이트나 도움말 사이트 | **Base URL**(필수), **Source Name**, **Description**, **Sitemap URL (optional)** | **Start Crawling** |
 | **URL List** | 정해진 공개 페이지 목록 | **URLs (one per line)**. **Or upload .txt/.csv**로 입력란을 채울 수도 있습니다 | **Start Import** |
 | **Markdown** | 크롤러가 읽지 못하는 콘텐츠, 또는 어시스턴트용으로 직접 쓴 콘텐츠 | `.md`, `.mdx`, `.txt` 파일 하나 이상, 또는 **Select Folder** | **Upload & Process** |
-| **Document360** | Document360 지식 베이스 | **Project Version**, **Language**, **Include drafts**, **Source Name** | **Start Import** |
+| **Document360** | Document360 지식 베이스. 애플리케이션의 Document360 프로젝트 중 어느 것에서든 가져옵니다 | **Project Version**(프로젝트가 여러 개면 프로젝트 이름별로 나열), **Language**, **Include drafts**, **Source Name** | **Start Import** |
 | **Intercom** | Intercom 도움말 센터 | **Languages**, **Collections**, **Include drafts**, **Source Name** | **Start Import** |
 
 **Source Name**을 비워 두면 Moss가 웹사이트의 호스트 이름(Crawl Website, URL List)이나 첫 파일의 제목(Markdown)으로 소스 이름을 정합니다.
@@ -69,14 +69,22 @@ Moss가 파일은 저장했지만 처리를 시작하지 못하면 "Content save
 
 ### Document360
 
-먼저 **구성 > 연동 > Document360**에서 Document360을 연결하세요([연동](/ko/dashboard/integrations) 참고). 연결하기 전에는 탭에 "Document360 is not configured for this application."이 표시됩니다.
+먼저 **구성 > 연동 > Document360**에서 Document360을 연결하세요([연동](/ko/dashboard/integrations#document360) 참고). 연결하기 전에는 탭에 "Document360 is not configured for this application."이 표시됩니다. Document360 소스는 관리자만 추가할 수 있습니다. 프로젝트 버전 목록을 불러오려면 관리자 역할이 필요합니다.
 
 0.17.0부터 Moss는 두 가지 Document360 자격 증명을 모두 받습니다.
 
 - 향상된(v3) API 키. 가져올 워크스페이스에 접근할 수 있는 Draft writer 또는 Editor 콘텐츠 역할이 있어야 합니다.
 - v2 API 토큰. Project Versions, Categories, Articles에 대한 GET 권한이 있어야 합니다.
 
-Moss는 Document360에서 읽기만 합니다. 소스 하나는 프로젝트 버전 하나(v3 키에서는 워크스페이스 하나)의 언어 하나를 가져옵니다. 여러 언어를 가져오려면 언어마다 소스를 하나씩 추가하세요. **Include drafts**를 켜면 아직 초안인 아티클도 가져옵니다.
+Moss는 Document360에서 읽기만 합니다. 소스 하나는 프로젝트 버전 하나(v3 키에서는 워크스페이스 하나)의 언어 하나를 가져옵니다. 여러 언어를 가져오려면 언어마다 소스를 하나씩 추가하세요. **Include drafts**를 켜면 아직 초안인 아티클도 가져옵니다. Moss는 버전과 언어로 **Source Name**을 제안합니다(예: `v1-api (en)`). 직접 입력하면 입력한 이름을 씁니다.
+
+0.17.5부터 애플리케이션 하나에 Document360 프로젝트를 여러 개 둘 수 있습니다. 프로젝트가 하나면 **Project Version**에 그 프로젝트의 버전이 나열됩니다. 두 개 이상이면 다음과 같습니다.
+
+- **Project Version**에 버전이 프로젝트 이름별로 나뉘어 나열됩니다. 버전을 고르면 선택란에 프로젝트 이름이 버전 앞에 표시되고(예: `API reference: v1-api`), Document360이 버전 유형을 반환하면 버전 뒤에 유형도 표시됩니다. 제안되는 **Source Name**도 프로젝트 이름으로 시작합니다(`API reference: v1-api (en)`).
+- 버전을 불러오지 못한 프로젝트는 목록의 해당 그룹에 오류가 표시되며, 다른 프로젝트는 그대로 쓸 수 있습니다. 어느 프로젝트의 버전도 불러오지 못하면 탭에 프로젝트별 오류가 표시됩니다.
+- 관리자에게는 Document360 소스의 프로젝트 이름이 소스 목록의 제목 아래와 소스 화면 상단의 소스 이름 아래에 표시됩니다. 멤버에게는 프로젝트 이름이 표시되지 않습니다.
+
+각 소스는 가져올 때 쓴 프로젝트를 계속 사용합니다. **새로고침**, 자동 새로고침, **Re-crawl**, **실패한 페이지 재시도**는 모두 그 프로젝트의 키와 호스트를 씁니다. 같은 콘텐츠를 다른 프로젝트로 가져오려면 새 소스로 추가하고 기존 소스를 삭제하세요. 소스의 프로젝트가 더 이상 없으면 **새로고침**, **Re-crawl**, **실패한 페이지 재시도**는 "This Document360 project does not exist. It may have been removed."라는 메시지와 함께 실패합니다. 이때는 다른 프로젝트로 콘텐츠를 다시 가져오세요. 이전 버전에서 키를 지웠다면 프로젝트를 추가할 때까지 "Document360 credentials are not configured for this application." 메시지와 함께 실패하며, 이후 해당 소스는 처음 추가한 프로젝트를 사용합니다.
 
 ### Intercom
 
@@ -153,7 +161,7 @@ Moss는 웹 페이지를 처음 불러왔을 때의 모습으로 읽고, 아무�
 | 웹사이트 | **새로고침** | 페이지 찾기를 포함해 크롤링 전체를 다시 실행합니다 |
 | URL 목록 | **URL 다시 수집** | 같은 URL을 다시 가져옵니다 |
 | 마크다운 | **마크다운 재처리** | 이미 저장된 페이지를 다시 처리합니다. 새 파일은 읽지 않습니다 |
-| Document360, Intercom | **새로고침** | 플랫폼에서 아티클을 다시 가져옵니다 |
+| Document360, Intercom | **새로고침** | 플랫폼에서 아티클을 다시 가져옵니다. Document360 소스는 가져올 때 쓴 프로젝트를 사용합니다 |
 
 새로고침은 현재 버전 옆에 소스의 **새 버전**을 만듭니다.
 
@@ -172,7 +180,7 @@ Moss는 웹 페이지를 처음 불러왔을 때의 모습으로 읽고, 아무�
 
 ### 페이지 하나만 업데이트하기
 
-- **웹사이트, URL 목록, Document360, Intercom 페이지**: 페이지를 열고 **Re-crawl**을 누르세요. Moss가 그 페이지를 비우고 소스에서 다시 처리합니다. 소스의 나머지 페이지는 건드리지 않습니다.
+- **웹사이트, URL 목록, Document360, Intercom 페이지**: 페이지를 열고 **Re-crawl**을 누르세요. Moss가 그 페이지를 비우고 소스에서 다시 처리합니다. 소스의 나머지 페이지는 건드리지 않습니다. Document360 페이지는 소스의 프로젝트로 가져옵니다.
 - **마크다운 페이지**: 페이지를 열고 **Edit Content**를 눌러 텍스트를 고친 뒤 **Save & Re-index**를 누르세요.
 - **Delete**는 지식 베이스에서 페이지 하나를 삭제합니다.
 
@@ -222,7 +230,7 @@ Moss는 웹 페이지를 처음 불러왔을 때의 모습으로 읽고, 아무�
 
 ## 오류와 대처 방법
 
-메시지는 소스 머리글 아래(소스 전체에 관한 메시지)나 실패한 페이지에 표시됩니다.
+메시지는 소스 머리글 아래(소스 전체에 관한 메시지)나 실패한 페이지에 표시됩니다. Document360 프로젝트를 저장하거나 삭제할 때의 메시지는 **구성 > 연동 > Document360**에 표시됩니다.
 
 | 메시지 | 대처 방법 |
 |---|---|
@@ -234,10 +242,15 @@ Moss는 웹 페이지를 처음 불러왔을 때의 모습으로 읽고, 아무�
 | "This page no longer exists at the source URL." | 페이지를 삭제하거나 소스를 새로고침하세요. |
 | "Access to this page was denied by the source site." | 로그인이 필요한 페이지입니다. 마크다운으로 올리세요. |
 | "The source site took too long to respond. We'll retry automatically." 및 그 밖의 "We'll retry automatically" 메시지 | 기다린 뒤에도 페이지가 계속 실패하면 **실패한 페이지 재시도**를 누르세요. |
-| "Document360 API token is invalid or expired." | **구성 > 연동 > Document360**에서 토큰을 다시 입력하세요. |
+| "Document360 API token is invalid or expired." | **구성 > 연동 > Document360**에서 소스가 쓰는 프로젝트의 카드에 토큰을 다시 입력하세요. |
 | "Document360 credentials lack read access. …" | [Document360](#document360)에 적힌 콘텐츠 역할을 키에, 또는 GET 권한을 토큰에 부여하세요. |
-| "Stored Document360 credentials cannot be decrypted …" | **구성 > 연동 > Document360**에서 토큰을 다시 입력하세요. |
-| "The Document360 host must be a Document360 API host …" | `https://`, 포트, 경로 없이 `apihub.document360.io`나 `apihub.us.document360.io` 같은 호스트를 입력하세요. |
+| "Stored Document360 credentials cannot be decrypted …" | **구성 > 연동 > Document360**에서 소스가 쓰는 프로젝트의 카드에 토큰을 다시 입력하세요. |
+| "The Document360 host must be a Document360 API host …" | 프로젝트의 카드에서 `https://`, 포트, 경로 없이 `apihub.document360.io`나 `apihub.us.document360.io` 같은 호스트를 입력하세요. |
+| "This Document360 project does not exist. It may have been removed." | 프로젝트가 Document360 카드에 더 이상 없습니다. 소스에서 이 메시지가 보이면 다른 프로젝트로 콘텐츠를 다시 가져와 새 소스를 만든 뒤 기존 소스를 삭제하세요. **Add Content**에서는 버전 목록을 다시 불러오므로 버전을 다시 고르세요. |
+| "The Document360 project name must be 1 to 80 characters long." | 1~80자의 **Name**을 입력하세요. |
+| "Another Document360 project of this application already has this name. Choose a different name." | 한 애플리케이션 안에서 프로젝트 이름은 대소문자 구분 없이 서로 달라야 합니다. 다른 **Name**을 입력하세요. |
+| "This Document360 project is still used by knowledge sources. Delete those sources first." | 대화상자에 이 프로젝트를 쓰는 소스가 나열됩니다. **콘텐츠 > 지식 베이스**에서 그 소스를 삭제한 뒤 프로젝트를 삭제하거나, 프로젝트를 그대로 두세요. |
+| "The Document360 project could not be saved because the request was not in the expected form. Reload the page and try again." | 페이지를 다시 불러온 뒤 프로젝트를 다시 저장하세요. |
 | "Intercom access token is invalid or expired." 또는 "… cannot be decrypted …" | **구성 > 연동 > Intercom**에서 토큰을 다시 입력하세요. |
 | "Intercom access token lacks read access to Help Center articles and collections." | 토큰에 그 권한을 부여한 뒤 다시 입력하세요. |
 | "Article no longer exists in Document360 and was skipped." (Intercom도 같음) | 할 일은 없습니다. 원본에서 아티클이 삭제되었습니다. |
@@ -248,7 +261,7 @@ Moss는 웹 페이지를 처음 불러왔을 때의 모습으로 읽고, 아무�
 
 ## 자체 호스팅: 웹사이트 소스의 네트워크 요구 사항
 
-모든 소스는 워커가 모델 제공자, 오브젝트 스토리지, 벡터 인덱스에 접근할 수 있어야 하며, 해당 호스트는 [네트워크](/ko/self-hosting/network)에 정리되어 있습니다. Document360과 Intercom 소스는 각 플랫폼의 API 호스트에도 접근해야 합니다. 웹사이트와 URL 목록 소스에는 다음도 필요하며, 모두 **워커**에서 나가는 연결입니다.
+모든 소스는 워커가 모델 제공자, 오브젝트 스토리지, 벡터 인덱스에 접근할 수 있어야 하며, 해당 호스트는 [네트워크](/ko/self-hosting/network)에 정리되어 있습니다. Document360과 Intercom 소스는 각 플랫폼의 API 호스트에도 접근해야 합니다. Document360은 애플리케이션에 저장된 모든 프로젝트의 호스트에 접근해야 합니다. 웹사이트와 URL 목록 소스에는 다음도 필요하며, 모두 **워커**에서 나가는 연결입니다.
 
 - **사이트.** 워커가 헤드리스 브라우저로 시작 페이지를 열고, `robots.txt`와 사이트맵을 읽고, 링크를 따라갑니다. 이 브라우저는 페이지가 불러오는 스크립트, 폰트, CDN 파일 같은 리소스도 불러옵니다.
 - **Firecrawl.** 워커는 호스팅형 스크래핑 서비스인 Firecrawl(`api.firecrawl.dev`)을 통해 각 페이지의 내용을 가져옵니다. 워커에 `FIRECRAWL_API_KEY`를 설정하고 `api.firecrawl.dev`로 나가는 연결을 허용하세요. Firecrawl은 자체 서버에서 페이지를 가져오므로 페이지가 공개 인터넷에서 접근 가능해야 하고, 페이지 내용은 Firecrawl을 거칩니다. 자체 호스팅할 수 있는 대안은 없습니다. 키가 없으면 수집 단계가 실패해 페이지를 하나도 가져오지 못합니다.
@@ -280,6 +293,10 @@ Moss는 페이지를 처음 불러왔을 때의 모습으로 읽고 클릭하지
 ### Moss는 어떤 Document360 키를 받나요?
 
 0.17.0부터는 Draft writer 또는 Editor 콘텐츠 역할이 있는 향상된(v3) API 키, 또는 Project Versions, Categories, Articles에 대한 GET 권한이 있는 v2 API 토큰을 받습니다. 이전 버전은 v2 토큰만 받습니다.
+
+### 여러 Document360 프로젝트에서 가져올 수 있나요?
+
+네, 0.17.5부터 가능합니다. **구성 > 연동 > Document360**에서 프로젝트를 하나씩 추가한 뒤, **Add Content > Document360**에서 프로젝트 이름 아래에 있는 버전을 고르세요. 각 소스는 가져올 때 쓴 프로젝트를 계속 사용합니다. [Document360](#document360)을 참고하세요.
 
 ### 새로고침하면 콘텐츠가 답변에서 빠지나요?
 

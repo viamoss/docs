@@ -21,7 +21,32 @@ icon: "plug"
 
 ## Document360
 
-**Document360** 카드에는 Moss가 Document360 문서를 가져올 때 쓰는 자격 증명을 저장합니다. **API token**을 입력하세요. Project Versions, Categories, Articles에 GET 권한이 있는 v2 API 토큰을 쓰거나, 0.17.0부터는 enhanced(v3) API 키를 쓸 수 있습니다. v3 키에는 가져올 워크스페이스에 접근할 수 있는 Draft writer 또는 Editor 콘텐츠 역할이 필요합니다. **Host**를 고르세요(Default, US, 또는 직접 입력하는 `apihub.<region>.document360.io`). **Save**를 누른 다음 **Test connection**을 누르세요. 그다음 **콘텐츠 > 지식 베이스**에서 문서를 소스로 추가합니다. 소스를 가져오고 새로 고치는 방법은 [지식 베이스](/ko/dashboard/knowledge-base)에서 설명합니다.
+**Document360** 카드에는 Moss가 문서를 가져올 Document360 프로젝트를 저장합니다. 0.17.5부터는 애플리케이션 하나에 프로젝트를 여러 개 둘 수 있습니다. 예를 들어 도움말 센터와 API 레퍼런스를 프로젝트별 키와 호스트로 따로 저장할 수 있습니다. 지식 베이스의 Document360 소스는 저마다 이 중 한 프로젝트를 사용합니다. 이전 버전에서는 프로젝트를 하나만 둘 수 있으며, 카드에 **Remove** 대신 **Clear**가 있습니다. 기존 Document360 연결은 이름이 **Document360**인 첫 번째 프로젝트가 되며, 기존 소스는 이 프로젝트를 계속 사용합니다.
+
+### 프로젝트 추가
+
+1. **구성 > 연동 > Document360**을 엽니다. 프로젝트마다 카드가 하나씩 표시됩니다. 저장된 프로젝트가 없으면 이름이 **Document360**인 빈 카드 하나가 표시됩니다.
+2. **Name**을 입력합니다. 첫 번째 카드에는 `Document360`이 미리 입력되어 있습니다. 필수 항목이며 80자 이하여야 하고, 대소문자 구분 없이 애플리케이션의 다른 프로젝트 이름과 달라야 합니다. 콘텐츠를 추가할 때 이 이름으로 프로젝트를 구분합니다.
+3. **API token**을 입력합니다. Project Versions, Categories, Articles에 GET 권한이 있는 v2 API 토큰을 쓰거나, 0.17.0부터는 enhanced(v3) API 키를 쓸 수 있습니다. v3 키에는 가져올 워크스페이스에 접근할 수 있는 Draft writer 또는 Editor 콘텐츠 역할이 필요합니다. 입력란 아래의 도움말은 첫 번째 카드에만 표시됩니다.
+4. **Host**를 고릅니다(Default, US, 또는 직접 입력하는 `apihub.<region>.document360.io`).
+5. **Save**를 누른 다음 **Test connection**을 누릅니다. 키로 볼 수 있는 프로젝트 버전 수가 표시됩니다.
+
+프로젝트를 더 추가하려면 마지막 카드 아래의 **Add another project**를 누르세요. **Cancel**과 **Save**가 있는 빈 카드가 열리며, 위와 같은 방법으로 입력합니다.
+
+그다음 **콘텐츠 > 지식 베이스**에서 문서를 소스로 추가합니다. 소스를 가져오고 새로 고치는 방법은 [지식 베이스](/ko/dashboard/knowledge-base)에서 설명합니다.
+
+### 프로젝트 변경과 삭제
+
+저장된 프로젝트의 카드에는 **Name**, **API token**, **Host**, **Test connection**, **Remove**, **Save**가 있습니다. 프로젝트 이름을 바꾸거나 키나 호스트를 교체하려면 해당 항목을 고친 뒤 **Save**를 누르세요. **API token**을 비워 두면 저장된 키가 유지됩니다. 프로젝트 설정을 바꿔도 소스는 그 프로젝트를 계속 사용하며, 다음 실행부터 새 키와 호스트를 씁니다.
+
+소스가 있는 프로젝트에 새 키나 호스트를 저장하면, Moss가 그 키로 소스를 확인하고 업데이트가 멈출 소스가 있을 때 **Test connection** 아래에 경고를 표시합니다.
+
+- Document360이 키를 거부하면: `Document360 refused this key. This project's sources will stop updating.`
+- 그 밖의 경우에는 키로 볼 수 없는 프로젝트 버전을 쓰는 소스마다 한 줄씩 표시됩니다: `The source "<name>" will stop updating: this key can't see its project version.` 소스가 세 개를 넘으면 나머지는 개수로 표시됩니다(예: `and 2 more`).
+
+Document360이 응답하지 않는 등의 이유로 확인을 마치지 못하면 경고가 표시되지 않습니다. **Test connection**으로 키를 확인하세요.
+
+**Remove**를 누르면 확인 대화상자가 열립니다(예: 제목 "Remove Help center?", 버튼 **Remove project**). 확인하면 프로젝트에 저장된 API 토큰과 호스트가 삭제됩니다. 지식 소스가 아직 사용하는 프로젝트는 삭제할 수 없습니다. 이때 대화상자에 "This Document360 project is still used by knowledge sources. Delete those sources first."와 함께 그 소스 목록이 표시됩니다. 먼저 **콘텐츠 > 지식 베이스**에서 그 소스를 삭제하거나, 프로젝트를 그대로 두세요.
 
 ## Intercom
 
@@ -358,4 +383,7 @@ Moss가 작성하는 모든 티켓에는 `moss-created` 태그가 붙습니다. 
 [MCP 서버](#mcp-서버) 카드에서 서버를 연결하세요. 사용자마다 본인 자격으로 작업해야 한다면 **세션 브리지**를 고르고 페이지에서 `getBridgeCode`를 넘기세요. 그다음 게시된 프로시저에서 도구를 허용하고 **실제 호출**을 켜세요.
 
 **Document360은 어떤 키를 지원하나요?**
-v2 API 토큰, 그리고 0.17.0부터는 enhanced(v3) API 키를 지원합니다. [Document360](#document360)을 참고하세요.
+v2 API 토큰, 그리고 0.17.0부터는 enhanced(v3) API 키를 지원합니다. Document360 카드의 프로젝트마다 키를 따로 저장합니다. [Document360](#document360)을 참고하세요.
+
+**애플리케이션 하나에서 여러 Document360 프로젝트의 문서를 가져올 수 있나요?**
+네, 0.17.5부터 가능합니다. Document360 카드에서 **Add another project**로 프로젝트를 하나씩 추가한 뒤, **Add Content > Document360**에서 프로젝트 이름 아래에 있는 버전을 고르세요. 각 소스는 가져올 때 쓴 프로젝트를 계속 사용합니다. [프로젝트 추가](#프로젝트-추가)를 참고하세요.

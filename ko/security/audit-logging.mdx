@@ -49,7 +49,7 @@ description: "감사 로그에 기록되는 내용, 읽을 수 있는 사람, �
 | 키 | `jwt_key.create`, `jwt_key.rotate`, `jwt_key.revoke`, `traffic_api_key.generate`, `traffic_api_key.revoke`, `audit_read_key.generate`, `audit_read_key.revoke` |
 | 상호작용 요소 화이트리스트 | `whitelist_rule.create`, `whitelist_rule.update`, `whitelist_rule.delete`, `whitelist.config.update` |
 | 지식 베이스 | `kb.source.*`, `kb.page.*`, `kb.markdown.upload`, `kb.ingestion.*` |
-| 통합 | `document360.credentials.set`, `document360.credentials.clear`, 그리고 0.17.0부터 `intercom.*` |
+| 통합 | `document360.credentials.set`, `document360.credentials.clear`, 0.17.0부터 `intercom.*`, 그리고 0.17.5부터 Document360 프로젝트의 추가, 변경, 삭제를 기록하는 `document360.connection.create`, `document360.connection.update`, `document360.connection.delete`. 이 세 가지의 메타데이터에는 프로젝트 ID와, 변경이라면 바뀐 필드의 이름이 담기며 키는 담기지 않습니다. `document360.credentials.set`과 `document360.credentials.clear`는 애플리케이션의 첫 번째 Document360 프로젝트의 키와 호스트를 설정하거나 지우는 API 요청을 기록하며, 0.17.5부터 대시보드는 이 요청을 쓰지 않습니다. |
 | 프로시저와 검토 | `session.evaluate`, `session.message.evaluate`, 그리고 0.17.0부터 `procedure.delete` |
 | 사용자 데이터 | `user.metadata.delete`, `data.deletion_request.create`, 그리고 0.17.0부터 `data.deletion_request.retry`와 `data.deletion_request.execute` |
 | 데이터 및 개인정보(0.17.0부터) | `data.retention.update`, `data.retention.run`(자동 삭제 실행), `data.retention.operator_update`(Moss 관리자의 변경), `traffic_logging_config.update`(API 로그 기록 켜기·끄기) |
